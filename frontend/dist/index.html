@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JB TALENT | Recruitment &amp; Talent Solutions</title>
+  <meta name="description" content="Explore local and international career opportunities with JB TALENT, a division of JB Group in Trincomalee, Sri Lanka.">
+  <link rel="icon" href="jb-talent-logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="recruitment.css">
+  <link rel="stylesheet" href="application.css">
+  <script defer src="data/jobs.js"></script>
+  <script defer src="data/whyChoose.js"></script>
+  <script defer src="data/process.js"></script>
+  <script defer src="data/formConfig.js"></script>
+  <script defer src="recruitment.js"></script>
+  <script defer src="application.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <!-- The same 24-unit SVG symbols are reused in the header, cards and dialogs. -->
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" x2="4" y1="0" y2="24">
+        <stop stop-color="#fff0a1"/><stop offset=".5" stop-color="#ffd65a"/><stop offset="1" stop-color="#e9930b"/>
+      </linearGradient>
+      <symbol id="whatsapp" viewBox="0 0 32 32">
+        <path d="M5.2 23.3A13 13 0 1 1 10 27.6L3.2 29.4Z" fill="var(--wa-fill, #19bb4d)" stroke="white" stroke-width="2.1"/>
+        <path fill="white" stroke="none" d="M10.1 9.1c.5-.5 1.9-.4 2.2.1l1.9 4.2c.3.7-.4 1.4-1.2 2.1-.4.4-.4.6 0 1.2 1.2 1.8 2.9 3.1 4.6 3.9.6.3.9.1 1.2-.3l1.5-1.9c.3-.4.6-.5 1.1-.3l3.4 1.7c.5.2.5.6.4 1.2-.3 2.1-2.5 3.5-4.6 3.4-4.5-.3-12.8-7.1-12.5-12 .1-1.1.7-2.4 2-3.3Z"/>
+      </symbol>
+      <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.13 6.35 7.01 1.02-5.07 4.94 1.2 6.98L12 18l-6.27 3.29 1.2-6.98-5.07-4.94 7.01-1.02Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="1.7"/></symbol>
+      <symbol id="stars" viewBox="0 0 114 24"><use href="#star" width="24"/><use href="#star" x="30" width="24"/><use href="#star" x="60" width="24"/><use href="#star" x="90" width="24"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-8-8 8 8-8 8"/></symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+      <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+      <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/></symbol>
+      <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21a9 8 0 0 1 18 0Z"/></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+      <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8"/><path d="m17 17 5 5"/></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 23S3 16 3 10a9 9 0 1 1 18 0c0 6-9 13-9 13Zm0-17a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></symbol>
+      <symbol id="case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 5 20 0m-10 0h.01"/></symbol>
+      <symbol id="edit" viewBox="0 0 24 24"><path d="M11 21H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10l5 5v1M21.5 12.7l-7.4 7.4-4.3 1.2 1.2-4.4 7.4-7.4a2.2 2.2 0 0 1 3.1 3.2ZM18 21h4"/></symbol>
+      <symbol id="users" viewBox="0 0 24 24"><path d="M2 21v-2a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v2M22 21v-2a4 4 0 0 0-2.6-3.8M17 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></symbol>
+      <symbol id="handshake" viewBox="0 0 24 24"><path d="m3 3-1 11 7 7q2.5 1.7 3.7-1.1 3 .8 3.6-2 3 .3 3.2-2.7l3-.6L21 3c-4 4-5-2-10 1L5.8 9.5q-1.2 1.6.5 2.4 1.9.9 4.5-1.4 1.5-1.3 3 .1l5.7 4.6M16.3 17.9l-3.5-2.7m-.1 4.7-3.1-2.4"/></symbol>
+      <symbol id="growth" viewBox="0 0 24 24"><path d="m2 16 7-7 4 3 9-9"/></symbol>
+      <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q5 3 8 3v7q0 7-8 10-8-3-8-10V5q3 0 8-3ZM8.5 12l2.5 2.5 5-5"/></symbol>
+      <symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="m8.5 13-1.5 9 5-3 5 3-1.5-9"/></symbol>
+      <symbol id="idea" viewBox="0 0 24 24"><path d="M9 16c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8m-6 3h6m-5 3h4"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></symbol>
+      <symbol id="hotel" viewBox="0 0 24 24"><path d="M4 22V2h16v20M2 22h20M9 22v-6h6v6M9 7h.1m5.9 0h.1M9 11h.1m5.9 0h.1"/></symbol>
+      <symbol id="bank" viewBox="0 0 24 24"><path d="M12 2 2 8h20ZM3 21h18M5 12v5m5-5v5m4-5v5m5-5v5"/></symbol>
+      <symbol id="bag" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM8 7a4 4 0 0 1 8 0m0 4a4 4 0 0 1-8 0"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12A5.8 5.8 0 0 1 12 5a5.8 5.8 0 0 1 9 7ZM9 12h6m-3-3v6"/></symbol>
+      <symbol id="helmet" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 5-8m6 0a8 8 0 0 1 5 8m-11-4V5h6v6M2 16h20v4H2z"/></symbol>
+      <symbol id="cap" viewBox="0 0 24 24"><path d="M2 9 12 4l10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v7"/></symbol>
+      <symbol id="truck" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M3 18H2V5h12v13H9m5-10h5l3 5v5h-1M14 18h1"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="masthead"></header>
+
+  <main id="content" tabindex="-1">
+    <section class="hero" id="home" aria-labelledby="headline" tabindex="-1">
+      <div class="stage">
+        <div class="frame introduction">
+          <p class="tagline rim"><svg class="icon stars" aria-hidden="true"><use href="#stars"/></svg> <span>JB TALENT • Connecting Talent. Building Futures.</span></p>
+          <h1 id="headline">
+            <span>Discover</span>
+            <span><em>Opportunities.</em></span>
+            <span>Build Your <em>Future.</em></span>
+          </h1>
+          <p class="subtitle">
+            <span>International Executive &amp; Specialist Recruitment</span>
+            <span>connecting qualified professionals with verified</span>
+            <span>career opportunities. <strong>Powered by JB GROUP.</strong></span>
+          </p>
+        </div>
+        <div class="scene">
+          <img src="images/hero-building.jpg" width="1536" height="1024" alt="Illustration of the illuminated JB GROUP building in Trincomalee at dusk" fetchpriority="high">
+        </div>
+        <div class="container controls">
+          <form class="search-form" role="search" aria-label="Find vacancies">
+            <label><svg class="icon search" aria-hidden="true"><use href="#search"/></svg><input type="search" placeholder="Job title or skill..." aria-label="Job title or skill" name="q"></label>
+            <label><svg class="icon pin" aria-hidden="true"><use href="#pin"/></svg><input placeholder="Location or Region" aria-label="Location or Region" name="location"></label>
+            <label><svg class="icon case" aria-hidden="true"><use href="#case"/></svg><select name="sector" aria-label="Sector"><option value="">All Sectors</option></select><svg class="icon chevron" aria-hidden="true"><use href="#chevron"/></svg></label>
+            <button type="submit" class="button blue">Search</button>
+          </form>
+          <div class="actions">
+            <a class="button gold" href="#jobs"><svg class="icon case" aria-hidden="true"><use href="#case"/></svg> Explore Vacancies <svg class="icon arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button rim" href="#apply"><svg class="icon edit" aria-hidden="true"><use href="#edit"/></svg> Submit Application</a>
+          </div>
+        </div>
+      </div>
+
+      <ul class="frame features" aria-label="Recruitment services">
+        <li><svg class="icon users" aria-hidden="true"><use href="#users"/></svg> <span>Professional<br> Recruitment</span></li>
+        <li><svg class="icon handshake" aria-hidden="true"><use href="#handshake"/></svg> <span>Career<br> Opportunities</span></li>
+        <li><svg class="icon world" aria-hidden="true"><use href="#world"/></svg> <span>Local &amp; International<br> Placements</span></li>
+        <li><svg class="icon growth" aria-hidden="true"><use href="#growth"/></svg> <span>Talent Development<br> &amp; Career Growth</span></li>
+      </ul>
+
+      <div class="frame purpose">
+        <article class="vision rim">
+          <svg class="icon target" aria-hidden="true"><use href="#target"/></svg>
+          <div>
+            <h2>Our Vision</h2>
+            <p>To connect talented individuals with the right opportunities and build a skilled workforce that drives success for businesses and communities.</p>
+          </div>
+        </article>
+        <article class="values rim">
+          <span class="medal rim"><svg class="icon star" aria-hidden="true"><use href="#star"/></svg></span>
+          <div>
+            <h2>Our Values</h2>
+            <ul>
+              <li><svg class="icon shield" aria-hidden="true"><use href="#shield"/></svg> Integrity</li>
+              <li><svg class="icon award" aria-hidden="true"><use href="#award"/></svg> Excellence</li>
+              <li><svg class="icon users" aria-hidden="true"><use href="#users"/></svg> Respect</li>
+              <li><svg class="icon idea" aria-hidden="true"><use href="#idea"/></svg> Innovation</li>
+              <li><svg class="icon growth" aria-hidden="true"><use href="#growth"/></svg> Growth</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <footer class="contact" id="contact">
+        <address class="frame">
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=71+Thiruganasampanthar+Street+Trincomalee+Sri+Lanka" target="_blank" rel="noopener noreferrer">
+            <span class="medal rim"><svg class="icon pin" aria-hidden="true"><use href="#pin"/></svg></span>
+            <span><strong>JB Group Headquarters</strong>First Floor, No. 71, Thiruganasampanthar Street, Trincomalee, Sri Lanka.</span>
+          </a>
+          <a data-whatsapp href="https://wa.me/447847431970" target="_blank" rel="noopener noreferrer">
+            <span class="medal rim"><svg class="icon whatsapp" aria-hidden="true"><use href="#whatsapp"/></svg></span>
+            <span><strong>Founder’s WhatsApp</strong><b>+44 7847 431970</b></span>
+          </a>
+          <a href="mailto:Jbtalentglobal@gmail.com">
+            <span class="medal rim"><svg class="icon mail" aria-hidden="true"><use href="#mail"/></svg></span>
+            <span><strong>Recruitment Email</strong><b>Jbtalentglobal@gmail.com</b></span>
+          </a>
+        </address>
+        <div class="signature">
+          <svg class="rays" viewBox="0 0 1474 120" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ray">
+                <stop stop-color="#b3791c"/><stop offset=".16" stop-color="#fff6ce"/>
+                <stop offset=".5" stop-color="#efa629"/><stop offset="1" stop-color="#c67515" stop-opacity="0"/>
+              </linearGradient>
+              <g id="streak">
+                <path d="M0 12Q128 95 485 127Q112 103 0 27Z" fill="url(#ray)"/>
+                <path d="M0 8Q127 94 560 105M0 26Q146 126 445 132" fill="none" stroke="url(#ray)" stroke-width="1.7"/>
+                <path d="M0 69Q106 112 325 136" stroke="#1157df" stroke-width="2" fill="none"/>
+              </g>
+            </defs>
+            <use href="#streak"/><use href="#streak" transform="translate(1474) scale(-1 1)"/>
+          </svg>
+          <strong>From Trincomalee to the World</strong>
+          <span>Build <b>•</b> Lead <b>•</b> Inspire <i>|</i> Since 2021</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Additional recruitment sections share one client-side catalogue. -->
+    <section id="jobs" class="container section" aria-labelledby="jobs-heading" tabindex="-1">
+      <div class="section-top">
+        <div><p class="overline">Current opportunities</p><h2 id="jobs-heading">Explore Vacancies</h2></div>
+        <button class="button rim" id="clear" hidden>Clear filters</button>
+      </div>
+      <p id="job-count" role="status"></p>
+      <div class="grid" id="results"></div>
+      <noscript>Enable JavaScript to view vacancies and open the application form.</noscript>
+    </section>
+    <section id="categories" class="container section" aria-labelledby="category-heading" tabindex="-1">
+      <h2 id="category-heading">Job Categories</h2>
+      <div class="grid" id="sectors"></div>
+    </section>
+    <section id="why-choose" class="jb-cards" tabindex="-1"></section>
+    <div class="process-band">
+      <section id="process" class="jb-cards" tabindex="-1"></section>
+    </div>
+    <section id="apply" class="jb-application" aria-label="Application" tabindex="-1"></section>
+    <footer class="site-tools">
+        <a class="button rim" href="#home">Back to top</a>
+        <a href="admin/login.html" class="button rim admin">Admin</a>
+        <label class="languages rim">
+          <svg class="icon globe" aria-hidden="true"><use href="#globe"/></svg>
+          <select id="language" aria-label="Language">
+            <option value="en" lang="en">EN</option>
+            <option value="si" lang="si">සිං</option>
+            <option value="ta" lang="ta">தமிழ்</option>
+          </select>
+          <svg class="icon chevron" aria-hidden="true"><use href="#chevron"/></svg>
+        </label>
+      </footer>
+  </main>
+
+  <a class="floating-whatsapp" data-whatsapp href="https://wa.me/447847431970"
+     aria-label="Chat with JB TALENT on WhatsApp" target="_blank" rel="noopener noreferrer">
+    <svg aria-hidden="true"><use href="#whatsapp"/></svg>
+  </a>
+
+</body>
+</html>

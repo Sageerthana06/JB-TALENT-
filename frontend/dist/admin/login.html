@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin login | JB TALENT</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../recruitment.css">
+  <script src="../recruitment.js"></script>
+  <script defer src="../admin-login.js"></script>
+  <link rel="icon" href="../jb-talent-logo.jpg">
+</head>
+<body class="login">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead"></header>
+  <main id="content" class="login-card" tabindex="-1">
+    <img src="../jb-talent-logo.jpg" width="768" height="1024" alt="JB TALENT seal">
+    <h1>Admin login</h1>
+    <p>Sign in with your administrator email and password to access the JB TALENT dashboard.</p>
+    <form id="admin-login" method="post" action="/api/admin/login">
+      <div>
+        <label for="admin-email">Email</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username"
+               autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div>
+        <label for="admin-password">Password</label>
+        <div class="password-field">
+          <input id="admin-password" name="password" type="password" autocomplete="current-password"
+                 autocapitalize="none" spellcheck="false" required>
+          <button class="password-toggle" type="button" aria-controls="admin-password" aria-label="Show password">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path class="eye-slash" d="M3 3l18 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="login-error" role="alert" hidden></div>
+      <button class="button gold" type="submit">Sign in</button>
+    </form>
+    <p><a class="button rim" href="../index.html">Return to JB TALENT</a></p>
+  </main>
+  <script>
+    JBSite.mountHeader(document.querySelector('header'), {
+      home: '../index.html', logo: '../jb-talent-logo.jpg', current: 'admin',
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* The public header styles live in public/recruitment.css. */
+.footer-tools, .language-picker, .office-contacts a, .home-signature { display: flex; align-items: center; }
+.footer-tools { gap: 2rem; justify-content: center; padding: .5rem 1rem; }
+.footer-tools a { padding-block: .75rem; }
+.footer-tools a:hover, .office-contacts a:hover { color: var(--warm); }
+.whatsapp-icon { width: 1.4em; height: 1.4em; }
+.language-picker { gap: .4rem; position: relative; width: fit-content; }
+.language-picker select {
+  min-height: 2.75rem;
+  appearance: none;
+  background: transparent;
+  font-size: 1rem;
+  padding-inline: .15rem 1.25rem;
+  font-weight: 550;
+  field-sizing: content;
+}
+.language-picker select option { background: var(--night); }
+.language-picker svg { width: 1.2em; height: 1.2em; pointer-events: none; }
+.language-picker svg:last-child { position: absolute; right: 0; width: 1em; }
+
+/* Contact links and the original illuminated signature. */
+.corporate-footer {
+  color: white;
+  background: #010b20;
+  border-top: 1px solid #ffc74959;
+}
+.office-contacts {
+  display: grid;
+  padding-block: 2rem;
+  gap: 1.75rem;
+  text-align: center;
+  font-style: normal;
+  line-height: 1.5;
+  font-size: .975rem;
+  color: #dce7f8;
+}
+.office-contacts a { flex-direction: column; justify-content: center; gap: .75rem; }
+.contact-symbol {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  color: var(--warm);
+  border: 1px solid #ffce585c;
+  box-shadow: inset 0 0 1rem #3a79cc38;
+}
+.office-contacts strong { display: block; margin-bottom: .25rem; color: var(--warm); font-size: 1.075rem; }
+.office-contacts b { font-weight: 500; }
+.home-signature {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 1.6rem 2rem 4.5rem;
+  gap: .4rem 1.25rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 54% 120%, #0037826b, transparent 80%), #051432;
+  border-top: 1px solid #7fb5ff2b;
+}
+.home-signature strong {
+  color: var(--warm);
+  font: 400 clamp(1.25rem, 2vw, 1.65rem)/1.45 'Kaushan Script', cursive;
+}
+.home-signature b { color: var(--warm); margin-inline: .28em; }
+.home-signature i { font-style: normal; margin-inline: .5rem; color: #82a3cb; }
+.light-trails { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (min-width: 768px) {
+  .office-contacts { grid-template-columns: 1.25fr 1fr 1fr; }
+  .office-contacts a { justify-content: flex-start; }
+  .home-signature { padding-block: 1.75rem; }
+}
+@media (min-width: 1024px) {
+  .office-contacts { grid-template-columns: 1.4fr 1fr 1fr; text-align: left; gap: 0; }
+  .office-contacts a { flex-direction: row; padding-right: 1rem; gap: 1rem; }
+  .office-contacts a + a { border-left: 1px solid #7f98be55; padding-left: clamp(1rem, 2.4vw, 2.5rem); }
+  .office-contacts a:last-child { padding-right: 0; }
+}

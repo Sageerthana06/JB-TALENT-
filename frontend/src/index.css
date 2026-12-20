@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Outfit Variable', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-softbg text-ink antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-royal-600 hover:shadow-blue-glow focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-royal {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-royal-600 via-electric-600 to-royal-600 bg-[length:200%_auto] px-5 py-3 text-sm font-bold text-white shadow-blue-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-right hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-400 via-gold-300 to-gold-400 bg-[length:200%_auto] px-5 py-3 text-sm font-bold text-navy-900 shadow-gold-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-right hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-gold-300 focus:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-teal {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brandteal-600 to-brandteal-500 px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-brandteal-500 focus:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ice-200 bg-white px-5 py-3 text-sm font-semibold text-navy-900 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600 hover:bg-ice-100/70 hover:text-royal-600 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2;
+  }
+
+  .premium-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-royal-300 hover:shadow-premium;
+  }
+
+  .section-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-royal-200/80 bg-ice-100/80 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-royal-700;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-ink placeholder-ink-subtle transition-all duration-200 hover:border-royal-300 focus:border-electric-600 focus:outline-none focus:ring-4 focus:ring-sky-400/20;
+  }
+}
+
+.bg-executive-grid {
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Custom corporate scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F7FC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9BB6E6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1455B8;
+}

@@ -1,0 +1,312 @@
+/* Public page shell and shared controls. Keep the admin utilities independent. */
+.bank {
+  --night: #020d25;
+  --navy: #071c3b;
+  --royal: #134489;
+  --gold: #ffcc41;
+  --warm: #ffda70;
+  --muted: #465b77;
+  --page: #f3f6fb;
+  --blue: #1255bb;
+  --panel-shadow: 0 8px 26px -10px #173c8826, 0 2px 5px #143a7906;
+  --bar: 7rem;
+  --gutter: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--navy);
+  background: var(--page);
+  overflow-wrap: anywhere;
+}
+.bank-width {
+  width: min(80rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.bank img { max-width: 100%; }
+.bank svg { flex: none; }
+.bank :is(input, select, button, a, textarea) { scroll-margin-block: calc(var(--mast) + .75rem) 4rem; }
+.bank [id] { scroll-margin-top: var(--mast); }
+.bank :focus-visible { outline: .18rem solid #5da6ff; outline-offset: .2rem; }
+.bank [tabindex="-1"]:focus { outline: none; }
+.bank a, .bank button { -webkit-tap-highlight-color: transparent; }
+.bank button, .bank select { cursor: pointer; }
+
+/* Render outside the viewport even when the text wraps or the user zooms. */
+.skip-nav {
+  position: fixed;
+  z-index: 100;
+  inset: 0 auto auto .75rem;
+  transform: translateY(calc(-100% - 1rem));
+  padding: .75rem 1rem;
+  max-width: calc(100% - 1.5rem);
+  border-radius: .5rem;
+  background: white;
+  color: var(--night);
+  font-weight: 700;
+}
+.skip-nav:focus { transform: translateY(.75rem); }
+
+.bank-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: .65em;
+  min-height: 2.875rem;
+  padding: .8em 1.4em;
+  border-radius: .75rem;
+  font: 650 1rem/1.25 'Outfit Variable', sans-serif;
+  transition: transform .2s, box-shadow .25s, background-position .25s, background-color .25s;
+}
+.bank-button svg { width: 1.2em; height: 1.2em; stroke-width: 2.25; }
+.gold-button {
+  background: linear-gradient(110deg, #ffbd1e, #ffda64 50%, #ffb20a) 0 0 / 165% 100%;
+  color: #091930;
+  box-shadow: inset 0 1px 1px #fff3b6, 0 3px 20px #ffb30026;
+}
+.navy-button { background: #0c3573; color: white; }
+.glass-button { border: 1px solid #ffce53; background: #061531aa; color: white; }
+.bank-button:hover { transform: translateY(-2px); background-position: 100% 0; }
+.gold-button:hover { box-shadow: 0 3px 22px #ffc13255; }
+.glass-button:hover { background-color: #ffc5391f; }
+.bank-button:active { transform: translateY(0); }
+
+/* Each field can shrink below its intrinsic browser width. */
+.vacancy-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .4rem;
+  padding: .6rem;
+  border-radius: 1rem;
+  background: white;
+  color: var(--navy);
+  box-shadow: 0 12px 36px #00091d38;
+  font: 450 1rem/1.45 Roboto, sans-serif;
+}
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .7rem;
+  padding-inline: .85rem;
+  background: #f0f4fa;
+  border-radius: .6rem;
+}
+.search-field svg { width: 1.3em; height: 1.3em; color: #21467b; pointer-events: none; }
+.search-field svg:last-child { position: absolute; right: .85rem; width: 1.1em; }
+.search-field input, .search-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.125rem;
+  font-weight: inherit;
+  background: transparent;
+  color: #253956;
+}
+.search-field select { appearance: none; padding-right: 1.5em; }
+.search-field input::placeholder { color: #3d4e68; opacity: 1; }
+.bank .search-field :is(input,select):focus-visible { outline: 0; }
+.search-field:focus-within { background: #eef5ff; box-shadow: inset 0 0 0 2px #2172db; }
+.vacancy-search button { font-size: 1.0625rem; min-height: 3.125rem; padding-inline: 1.65em; }
+.bank-banner {
+  color: white;
+  padding-block: clamp(2rem, 3.5vw, 3.625rem);
+  background: linear-gradient(92deg, var(--night) 2%, #062356eb 53%, #0b408066), url('./assets/colombo.webp') 100% 60% / cover;
+  border-bottom: .15rem solid var(--gold);
+}
+.bank-banner h1, .application-sheet h1 {
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  line-height: 1.12;
+  font-weight: 740;
+  letter-spacing: -.03em;
+  margin-block: .65rem;
+}
+.bank-banner h1 span, .bank-banner .bank-kicker { color: var(--gold); }
+.bank-banner h1 + p { color: #e0ecff; font-size: 1.0625rem; }
+.bank-kicker { color: var(--royal); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.bank-heading { flex-wrap: wrap; }
+.directory .vacancy-search { margin-top: 1.5rem; }
+.position-snapshot dl > div { flex-wrap: wrap; gap: .5rem; }
+.position-snapshot dd { margin-left: auto; }
+
+/* Listings, loading and empty states */
+.bank-heading, .sort-bar, .vacancy-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.vacancy-list { padding-block: clamp(32px, 2.8vw, 48px) clamp(36px, 3.2vw, 56px); }
+.sort-bar { margin-bottom: 1.5rem; }
+.vacancy-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 2.8vw, 48px);
+  padding: 24px 4%;
+  border-radius: 21px;
+  border: 1px solid #dee7f8;
+  background: radial-gradient(ellipse at 0% 90%, #ecf4ff 0, transparent 42%), white;
+  box-shadow: var(--panel-shadow);
+  animation: rise-in .45s ease-out;
+}
+.vacancy-message img { width: clamp(125px, 11.5vw, 176px); animation: buoy 5s ease-in-out infinite alternate; }
+.vacancy-message > svg { flex: none; color: var(--blue); }
+.vacancy-message h3 { font-weight: 680; line-height: 1.28; letter-spacing: -.018em; font-size: clamp(21px, 1.68vw, 27px); }
+.vacancy-message p { color: var(--muted); margin-top: 6px; font-size: clamp(15px, 1.18vw, 18px); }
+.vacancy-message .bank-button { margin-left: 0; }
+.sort-bar { flex-wrap: wrap; justify-content: flex-start; }
+.sort-bar h2 { font-size: 21px; font-weight: 700; }
+.sort-bar button, .sort-bar label { display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.sort-bar button { font-weight: 600; color: var(--royal); }
+.sort-bar label { margin-left: auto; }
+.sort-bar select { border: 1px solid #cedcf0; border-radius: 12px; padding: 9px; }
+.vacancy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 20px; }
+.vacancy-skeleton, .vacancy-card {
+  background: white;
+  border: 1px solid #e1e9f8;
+  box-shadow: var(--panel-shadow);
+  border-radius: 20px;
+  padding: clamp(20px, 1.55vw, 26px);
+}
+.vacancy-skeleton span {
+  display: block;
+  height: 15px;
+  width: 65%;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #e9eff8 30%, #f5f8fc 50%, #e9eff8 70%) 0 0 / 220% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+.vacancy-skeleton span:first-child { width: 40%; height: 36px; }
+.vacancy-skeleton span:nth-child(2) { width: 95%; height: 22px; margin-block: 28px 20px; }
+.vacancy-skeleton span:last-child { width: 100%; height: 39px; border-radius: 22px; margin-block: 32px 0; }
+.vacancy-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: transform .3s, border-color .3s, box-shadow .3s;
+  animation: fade-in .4s;
+}
+.vacancy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 30px -13px #0f448533;
+  border-color: #abccff;
+}
+.vacancy-brand, .vacancy-card p, .vacancy-labels, .vacancy-labels span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vacancy-brand { gap: 12px; font-size: 18px; line-height: 1.2; }
+.vacancy-brand span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 11px;
+  border-radius: 13px;
+  color: var(--royal);
+  background: #eef5ff;
+}
+.vacancy-labels { flex-wrap: wrap; margin-top: 16px; }
+.vacancy-labels span {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 550;
+  background: #edf3ff;
+  color: #0c448c;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.vacancy-labels .is-featured { background: #fff1c1; color: #764e00; }
+.vacancy-labels .is-urgent { background: #ffe7e9; color: #a32236; }
+.vacancy-card h3 { margin-block: 15px 4px; font-size: 1.4rem; line-height: 1.22; font-weight: 700; letter-spacing: -.02em; }
+.vacancy-card h3:hover, .vacancy-links > a:first-child:hover { color: var(--blue); text-decoration: underline; }
+.vacancy-card p { font-size: 14px; margin-top: 8px; color: var(--muted); }
+.vacancy-card p svg { width: 16px; height: 16px; flex: none; color: var(--royal); }
+.vacancy-links { margin-top: auto; padding-top: 24px; flex-wrap: wrap; font-weight: 600; font-size: 14px; }
+.vacancy-links .bank-button { font-size: inherit; padding-inline: 1.2em; min-height: 2.75rem; }
+
+.sort-bar select, .sort-bar button, .vacancy-links > a { min-height: 2.75rem; }
+.vacancy-links > a { display: inline-flex; align-items: center; }
+.vacancy-links { gap: .5rem; }
+.vacancy-message { flex-wrap: wrap; text-align: center; }
+.vacancy-brand strong { font-weight: 620; }
+.vacancy-card > strong { color: var(--royal); }
+.bank .input-field { min-width: 0; font-size: 1rem; }
+.application-form { min-width: 0; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(.5rem); } }
+@keyframes buoy { to { transform: translateY(-.25rem); } }
+@keyframes shimmer { from { background-position-x: 100%; } to { background-position-x: -100%; } }
+
+@media (min-width: 360px) {
+  .bank { --gutter: 1.125rem; }
+}
+@media (min-width: 480px) {
+  .bank { --gutter: 5%; }
+}
+/* Keep controls clear of chat, using the space already in the page gutters first. */
+.bank-width {
+  --chat-gap: max(0px, var(--wa-clearance) - max(var(--gutter), (100vw - 80rem) / 2));
+}
+.bank-width:is(.home-find, .home-actions, .highlight-list, .office-contacts),
+.bank-banner .bank-width, .section-heading, .category-grid, .sort-bar {
+  padding-right: var(--chat-gap);
+}
+.vacancy-links { padding-right: max(0px, var(--chat-gap) - 20px); }
+.bank-width aside .btn-royal { max-width: calc(100% - max(0px, var(--chat-gap) - 24px)); }
+@media (max-width: 767px) {
+  .bank-heading { align-items: flex-start; flex-direction: column; }
+  .sort-bar label { margin: 0; }
+  .application-form { padding: 1.125rem; }
+  .application-actions { flex-direction: column-reverse; }
+  .application-actions button { width: 100%; }
+}
+@media (min-width: 768px) {
+  .bank { --gutter: 4.5%; }
+  .vacancy-search {
+    grid-template-columns: 1.3fr 1fr 1fr auto;
+    gap: 0;
+    padding: .625rem;
+    font-size: .9375rem;
+  }
+  .search-field { padding-inline: 1rem; background: transparent; }
+  .search-field + .search-field::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    height: 65%;
+    width: 1px;
+    background: #cad4e3;
+  }
+  .directory .vacancy-search { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .directory .search-field { background: #f0f4fa; }
+  .directory .search-field::before { display: none; }
+  .directory .vacancy-search button { grid-column: 1/-1; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-find .search-field { padding-inline: .65rem; gap: .45rem; }
+  .home-find .search-field svg:last-child { right: .65rem; }
+}
+@media (min-width: 1024px) {
+  .bank { --gutter: 5%; }
+  .vacancy-search { padding: .75rem; font-size: 1.0625rem; }
+  .search-field { padding-inline: 1.5rem; gap: .9rem; }
+  .search-field svg:last-child { right: 1.5rem; }
+  .vacancy-search button { min-height: 3.5rem; padding-inline: 2.25em; }
+  .directory .vacancy-search { grid-template-columns: 1.32fr .95fr 1fr 1.02fr auto; gap: 0; font-size: .9375rem; }
+  .directory .search-field { padding-inline: .75rem; gap: .5rem; background: transparent; }
+  .directory .search-field::before { display: block; }
+  .directory .search-field svg:last-child { right: .75rem; }
+  .directory .vacancy-search button { grid-column: auto; padding-inline: 1.1em; }
+}
+@media (min-width: 1280px) {
+  .directory .vacancy-search { font-size: 1rem; }
+  .directory .search-field { padding-inline: 1.25rem; gap: .75rem; }
+  .directory .vacancy-search button { padding-inline: 2em; }
+}
