@@ -1,8 +1,22 @@
+# Dependencies and build output
 node_modules/
 client/dist/
+frontend/dist/
+
+# Environment files and secrets
 .env
-server/.env
+.env.*
+!.env.example
 **/.env
+**/.env.*
+!**/.env.example
+
+# Runtime uploads, backups, and sensitive local data
+backend/uploads/
+backend/backups/
+backend/data/db.json
+
+# Server/runtime artifacts
 server/uploads/*
 !server/uploads/.gitkeep
 *.log
