@@ -2,7 +2,7 @@ import { loadEnvFiles } from './env.js';
 
 export function getServerPort() {
   loadEnvFiles();
-  return Number(process.env.PORT) || 5000;
+  return Number(process.env.PORT) || 3000;
 }
 
 export function reportPortInUse(port) {

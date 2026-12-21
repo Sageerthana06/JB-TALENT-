@@ -1,15 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { assertDatabaseReady } from './db.js';
+import { validateServerConfig } from './middleware/auth.js';
 import { configurePublicApi } from './middleware/publicApi.js';
 import adminRouter from './routes/admin.js';
 import applicationsRouter from './routes/applications.js';
 import jobsRouter from './routes/jobs.js';
 import { loadEnvFiles } from './utils/env.js';
+import { getServerPort, reportPortInUse } from './utils/serverPort.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -75,8 +77,16 @@ export function createApp({
 
   if (serveClientDist) {
     if (fs.existsSync(clientDist)) {
+      const indexHtmlPath = path.join(clientDist, 'index.html');
       const portalHtmlPath = path.join(clientDist, 'portal.html');
       const portalAssetsDir = path.join(clientDist, 'assets');
+      const sendHtml = (filePath, res, next) => {
+        if (!fs.existsSync(filePath)) return next();
+        fs.readFile(filePath, 'utf8', (error, html) => {
+          if (error) return next(error);
+          return res.type('html').send(html);
+        });
+      };
 
       app.use('/portal/assets', express.static(portalAssetsDir, { redirect: false }));
       app.use('/portal', express.static(clientDist, { index: false, redirect: false }));
@@ -95,13 +105,13 @@ export function createApp({
         return next();
       });
 
-      app.get(['/portal', '/portal/*'], (_req, res, next) => {
-        if (!fs.existsSync(portalHtmlPath)) return next();
+      app.get(['/portal', '/portal/*'], (_req, res, next) => sendHtml(portalHtmlPath, res, next));
 
-        fs.readFile(portalHtmlPath, 'utf8', (error, html) => {
-          if (error) return next(error);
-          res.type('html').send(html);
-        });
+      app.get('*', (req, res, next) => {
+        if (req.path === '/api' || req.path.startsWith('/api/') || path.extname(req.path) !== '') {
+          return next();
+        }
+        return sendHtml(indexHtmlPath, res, next);
       });
 
       app.use((_req, res) => {
@@ -125,4 +135,41 @@ export function createApp({
   });
 
   return app;
+}
+
+/**
+ * Starts the HTTP server without crashing if the database or admin credentials are not ready yet.
+ */
+export async function startServer() {
+  const port = getServerPort();
+
+  try {
+    validateServerConfig();
+  } catch (error) {
+    console.warn(`[startup] WARNING: ${error.message} Admin API routes will remain unavailable until configured.`);
+  }
+
+  try {
+    await assertDatabaseReady();
+  } catch {
+    console.warn(
+      '[startup] WARNING: Database not ready. Check connectivity, the application schema migration and role grants. ' +
+      'Continuing to serve frontend; /api/health will return 503 until PostgreSQL is ready.',
+    );
+  }
+
+  const app = createApp();
+  const server = app.listen(port, () => {
+    console.log(`JB TALENT Express server running at http://localhost:${port}`);
+  });
+  server.on('error', (error) => {
+    if (error.code !== 'EADDRINUSE') throw error;
+    reportPortInUse(port);
+  });
+  return server;
+}
+
+const isMain = import.meta.main ?? (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href);
+if (isMain) {
+  await startServer();
 }

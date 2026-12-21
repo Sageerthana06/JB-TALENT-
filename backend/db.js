@@ -79,27 +79,47 @@ function validateTestDatabaseUrl(value) {
   return parsed;
 }
 
+let poolInstance = null;
+let databaseConfigError = null;
+
 if (isTestMode) {
   validateTestDatabaseUrl(databaseUrl);
+  poolInstance = new pg.Pool({
+    connectionString: databaseUrl,
+    connectionTimeoutMillis: 5000,
+    ssl: false,
+  });
 } else {
-  parseDatabaseUrl(databaseUrl, 'DATABASE_URL');
+  try {
+    const parsedUrl = parseDatabaseUrl(databaseUrl, 'DATABASE_URL');
+    const poolHostname = normalizeHostname(parsedUrl.hostname);
+    const usesVerifiedTls = !DEFAULT_TEST_HOSTS.has(poolHostname);
+    poolInstance = new pg.Pool({
+      connectionString: databaseUrl,
+      connectionTimeoutMillis: 5000,
+      ssl: usesVerifiedTls ? { rejectUnauthorized: true } : false,
+    });
+  } catch (error) {
+    databaseConfigError = error;
+    console.warn(`[db] WARNING: ${error.message} Database-backed endpoints will remain unavailable until configured.`);
+  }
 }
 
-const poolHostname = normalizeHostname(new URL(databaseUrl).hostname);
-const usesVerifiedTls = !isTestMode && !DEFAULT_TEST_HOSTS.has(poolHostname);
-
-export const pool = new pg.Pool({
-  connectionString: databaseUrl,
-  connectionTimeoutMillis: 5000,
-  ssl: isTestMode
-    ? false
-    : usesVerifiedTls
-      ? { rejectUnauthorized: true }
-      : false,
-});
+export const pool = poolInstance || {
+  async query() {
+    throw databaseConfigError || new Error('Database is not configured.');
+  },
+  async connect() {
+    throw databaseConfigError || new Error('Database is not configured.');
+  },
+  async end() {},
+  on() {},
+};
 
 // A lost idle connection should let the next probe reconnect or return 503.
-pool.on('error', () => console.error('An idle PostgreSQL connection was lost.'));
+if (poolInstance) {
+  poolInstance.on('error', () => console.error('An idle PostgreSQL connection was lost.'));
+}
 
 export async function assertDatabaseReady() {
   // This is the read-only postflight check installed by schema.sql. Never run
@@ -115,9 +135,9 @@ let poolClosed = false;
 let poolClosing = null;
 
 export async function closeDatabasePool() {
-  if (poolClosed) return;
+  if (!poolInstance || poolClosed) return;
   if (poolClosing) return poolClosing;
-  poolClosing = pool.end()
+  poolClosing = poolInstance.end()
     .then(() => {
       poolClosed = true;
     })
