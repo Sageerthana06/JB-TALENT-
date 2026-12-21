@@ -420,7 +420,7 @@ body:not(.login) > :is(.masthead, main) { grid-area: 1 / 1; }
 .job-end { margin-top: auto; padding-top: 1.25rem; border-top: 1px solid #8faade33; flex-wrap: wrap; gap: .9rem; }
 .job-end time { font-size: .8rem; }
 .job-end button { font-size: .92rem; min-height: 2.75rem; }
-#results .empty-vacancies { grid-column: 1 / -1; text-align: center; padding: clamp(2rem,5vw,4rem); border: 1px solid #8faade55; border-radius: 1.25rem; background: #0b2348; }
+#results .empty-vacancies, #sectors .empty-vacancies { grid-column: 1 / -1; text-align: center; padding: clamp(2rem,5vw,4rem); border: 1px solid #8faade55; border-radius: 1.25rem; background: #0b2348; }
 .empty-vacancies .empty-icon { display: block; color: var(--warm); font-size: 2.5rem; margin-bottom: .75rem; }
 .empty-vacancies p { max-width: 48rem; margin: .75rem auto 1.25rem; color: #cfddfa; }
 .empty-vacancies .button { display: inline-flex; }

@@ -67,6 +67,7 @@
     const menu = header.querySelector('dialog');
     const toggle = header.querySelector('.toggle');
     const links = header.querySelector('nav');
+    const brand = header.querySelector('.brand');
     const mobile = matchMedia('(max-width: 1023px)');
     function placeLinks() {
       menu.close();
@@ -80,46 +81,176 @@
     };
     menu.onclose = () => toggle.setAttribute('aria-expanded', 'false');
     menu.querySelector('button').onclick = () => menu.close();
-    links.onclick = (event) => {
-      if (event.target.closest('a') && menu.open) menu.close();
-    };
 
     const entries = [...links.querySelectorAll('[data-section]')];
+    const isVisibleSection = (section) =>
+      Boolean(section && !section.hidden && section.getClientRects().length > 0 && section.getBoundingClientRect().height > 0);
+    const getHeaderHeight = () => header.getBoundingClientRect().height || header.offsetHeight || 0;
+
     function highlight(id) {
       for (const entry of entries) {
         if (entry.dataset.section === id) entry.setAttribute('aria-current', 'location');
         else entry.removeAttribute('aria-current');
       }
     }
-    // Observe a narrow strip directly below the sticky header. A section can
-    // span several screens, so a percentage-of-section threshold would miss it.
+
     let spy;
+    let rafId = 0;
+    let lockedId = '';
+    let lockTimer = 0;
+
+    function clearClickLock() {
+      lockedId = '';
+      if (lockTimer) {
+        clearTimeout(lockTimer);
+        lockTimer = 0;
+      }
+    }
+
+    function computeActiveSection() {
+      const height = getHeaderHeight();
+      document.documentElement.style.setProperty('--mast', Math.ceil(height) + 'px');
+      if (current) return highlight(current);
+      if (lockedId) return highlight(lockedId);
+
+      const sections = entries
+        .map((link) => document.getElementById(link.dataset.section))
+        .filter(isVisibleSection)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+
+      if (!sections.length) return;
+      if (window.scrollY <= 4) {
+        return highlight(sections[0].id);
+      }
+
+      const marker = Math.min(height + 24, innerHeight * 0.4);
+      const passed = sections.filter((section) => section.getBoundingClientRect().top <= marker);
+      const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        const lastInView = sections.filter((section) => section.getBoundingClientRect().top <= window.innerHeight * 0.55).at(-1);
+        if (lastInView) return highlight(lastInView.id);
+      }
+      if (passed.length) return highlight(passed.at(-1).id);
+      return highlight(sections[0].id);
+    }
+
+    function scheduleUpdate() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        computeActiveSection();
+      });
+    }
+
+    function handleSamePageNav(event) {
+      const anchor = event.target.closest('a[href]');
+      if (!anchor) return;
+      if (menu.open) menu.close();
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(anchor.getAttribute('href'), location.href);
+      } catch {
+        return;
+      }
+      if (targetUrl.origin !== location.origin || targetUrl.pathname !== location.pathname || !targetUrl.hash) {
+        return;
+      }
+
+      const targetId = targetUrl.hash === '#why' ? 'why-choose' : targetUrl.hash.slice(1);
+      const section = document.getElementById(targetId);
+      if (!isVisibleSection(section)) return;
+
+      event.preventDefault();
+      clearClickLock();
+
+      const navId = anchor.dataset.section || (anchor.classList.contains('explore') ? 'jobs' : targetId === 'home' ? 'home' : '');
+      if (!current && navId) {
+        lockedId = navId;
+        highlight(navId);
+        lockTimer = setTimeout(() => {
+          lockedId = '';
+          lockTimer = 0;
+          computeActiveSection();
+        }, 900);
+      }
+
+      const targetHash = '#' + targetId;
+      if (location.hash !== targetHash) history.pushState(null, '', targetHash);
+
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (targetId === 'home') {
+        window.scrollTo({ top: 0, behavior });
+      } else {
+        const top = Math.max(0, Math.round(window.scrollY + section.getBoundingClientRect().top - getHeaderHeight()));
+        window.scrollTo({ top, behavior });
+      }
+      section.focus({ preventScroll: true });
+    }
+
+    links.addEventListener('click', handleSamePageNav);
+    brand.addEventListener('click', handleSamePageNav);
+
+    const onUserScrollIntent = () => {
+      if (lockedId) {
+        clearClickLock();
+        scheduleUpdate();
+      }
+    };
+    const onScrollEnd = () => {
+      if (lockedId) {
+        clearClickLock();
+        computeActiveSection();
+      }
+    };
+    const onHashChange = () => {
+      clearClickLock();
+      scheduleUpdate();
+    };
+
+    // Observe header + main resize changes and visible section intersections cleanly.
     function observeSections() {
-      const height = header.offsetHeight;
-      document.documentElement.style.setProperty('--mast', height + 'px');
+      const height = getHeaderHeight();
+      document.documentElement.style.setProperty('--mast', Math.ceil(height) + 'px');
       if (current) return highlight(current);
       spy?.disconnect();
-      const sections = entries.map((link) => document.getElementById(link.dataset.section)).filter(Boolean);
-      const marker = Math.min(height + 8, innerHeight - 2);
-      function update() {
-        const active = sections.filter((section) => section.getBoundingClientRect().top <= marker + 1);
-        highlight(active.at(-1)?.id || 'home');
-      }
-      spy = new IntersectionObserver(update, {
-        rootMargin: `-${marker}px 0px -${Math.max(0, innerHeight - marker - 2)}px 0px`,
+      const sections = entries
+        .map((link) => document.getElementById(link.dataset.section))
+        .filter(isVisibleSection);
+      spy = new IntersectionObserver(scheduleUpdate, {
+        threshold: [0, 0.05, 0.25, 0.5],
       });
       for (const section of sections) spy.observe(section);
-      update();
+      computeActiveSection();
     }
+
     const resize = new ResizeObserver(observeSections);
     resize.observe(header);
+    const main = document.querySelector('main');
+    if (main) resize.observe(main);
     window.addEventListener('resize', observeSections);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    window.addEventListener('touchstart', onUserScrollIntent, { passive: true });
+    window.addEventListener('keydown', onUserScrollIntent);
+    window.addEventListener('hashchange', onHashChange);
     observeSections();
     return () => {
+      clearClickLock();
+      if (rafId) cancelAnimationFrame(rafId);
       resize.disconnect();
       spy?.disconnect();
       mobile.removeEventListener('change', placeLinks);
+      links.removeEventListener('click', handleSamePageNav);
+      brand.removeEventListener('click', handleSamePageNav);
       window.removeEventListener('resize', observeSections);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('wheel', onUserScrollIntent);
+      window.removeEventListener('touchstart', onUserScrollIntent);
+      window.removeEventListener('keydown', onUserScrollIntent);
+      window.removeEventListener('hashchange', onHashChange);
       menu.close();
       header.replaceChildren();
     };

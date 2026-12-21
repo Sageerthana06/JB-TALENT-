@@ -111,8 +111,15 @@
 
   function renderCategories() {
     $('#sectors').replaceChildren();
+    search.elements.sector.length = 1;
     const names = [...new Set(jobs.map((job) => job.category).filter(Boolean))];
-    $('#categories').hidden = names.length === 0;
+    $('#categories').hidden = false;
+    if (!names.length) {
+      const card = element('div', 'empty-vacancies');
+      card.innerHTML = '<h3>No open categories right now</h3><p>Categories are populated automatically from verified job vacancies. Check back soon or submit a general application.</p>';
+      $('#sectors').replaceChildren(card);
+      return;
+    }
     for (const name of names) {
       search.elements.sector.add(new Option(name, name));
       const button = element('button', 'panel');
@@ -139,6 +146,17 @@
       throw new Error('Unable to load vacancies');
     }
   }
+  let userScrolled = false;
+  window.addEventListener('wheel', () => { userScrolled = true; }, { once: true, passive: true });
+  window.addEventListener('touchstart', () => { userScrolled = true; }, { once: true, passive: true });
+
+  function alignInitialHash() {
+    const initialHash = location.hash;
+    if (!initialHash || initialHash === '#home' || userScrolled) return;
+    const id = initialHash === '#why' ? 'why-choose' : initialHash.slice(1);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }
+
   $('#results').setAttribute('aria-busy', 'true');
   $('#job-count').textContent = 'Loading vacancies…';
   $('#results').innerHTML = '<div class="vacancy-skeleton"></div><div class="vacancy-skeleton"></div><div class="vacancy-skeleton"></div>';
@@ -156,19 +174,17 @@
     });
     renderCategories();
     filterJobs();
+    alignInitialHash();
   }).catch(() => {
     jobs = [];
     $('#results').removeAttribute('aria-busy');
     $('#job-count').textContent = 'Unable to load vacancies. Please try again.';
     $('#results').innerHTML = '';
+    renderCategories();
+    alignInitialHash();
   });
   mountHeader($('.masthead'));
 
-  // Re-align a bookmarked section after fonts and dynamic vacancy cards settle.
-  const initialHash = location.hash;
-  if (initialHash) document.fonts.ready.then(() => {
-    if (location.hash !== initialHash) return;
-    const id = initialHash === '#why' ? 'why-choose' : initialHash.slice(1);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-  });
+  // Re-align a bookmarked section after fonts settle.
+  if (location.hash) document.fonts.ready.then(alignInitialHash);
 })();

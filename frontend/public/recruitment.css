@@ -62,7 +62,8 @@ body:has(dialog[open]) .floating-whatsapp { display: none; }
   padding-right: max(0px, var(--wa-clearance) - max(16px, 2.75vw, (100% - 86rem) / 2));
 }
 
-main section[id], .bank main section[id], .bank .application-root { scroll-margin-top: var(--mast); }
+main section[id]:not(#home), .bank main section[id]:not(#home), .bank .application-root { scroll-margin-top: var(--mast); }
+#home { scroll-margin-top: 0; }
 .jb-width { width: min(86rem, 100% - 2 * clamp(1rem, 2.75vw, 2.5rem)); margin-inline: auto; }
 .jb-icon {
   flex: none;
