@@ -171,5 +171,7 @@ export async function startServer() {
 
 const isMain = import.meta.main ?? (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href);
 if (isMain) {
-  await startServer();
+  startServer().catch((err) => {
+    console.error(err);
+  });
 }
