@@ -1,8 +1,24 @@
 import bcrypt from 'bcryptjs';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { loadEnvFiles, normalizeEnvValue } from '../utils/env.js';
 
 const TTL_SECONDS = 8 * 60 * 60;
+const ISSUER = 'jb-talent-api';
+const AUDIENCE = 'jb-talent-admin';
+const ROLE = 'superadmin';
+const sessions = new Map();
+
+export const adminCookie = { httpOnly: true, secure: true, sameSite: 'lax', path: '/' };
+export const sessionLifetimeMs = TTL_SECONDS * 1000;
+
+// Only sessions issued by this process are live. A restart invalidates all cookies.
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, session] of sessions) {
+    if (session.expiresAt <= now) sessions.delete(id);
+  }
+}, 60_000).unref();
 
 export function normalizeAdminEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -41,47 +57,68 @@ export function validateServerConfig() {
   return config();
 }
 
-export function isAdminConfigured() {
-  const { email, passwordHash } = config();
-  return Boolean(email && passwordHash);
+export async function verifyCredentials(email, password, cfg) {
+  const matches = await bcrypt.compare(password, cfg.passwordHash);
+  return matches && normalizeAdminEmail(email) === cfg.email;
 }
 
-export async function verifyCredentials(email, password) {
-  const cfg = config();
-  if (!cfg.email || !cfg.passwordHash || typeof password !== 'string' || !password) return false;
-  // Fixed server-side diagnostics only. Never log submitted values or bcrypt errors.
-  if (normalizeAdminEmail(email) !== cfg.email) {
-    console.warn('[admin-login] Email does not match ADMIN_EMAIL.');
-    return false;
-  }
-  try {
-    const valid = await bcrypt.compare(password, cfg.passwordHash);
-    if (!valid) console.warn('[admin-login] Password did not match the configured bcrypt hash.');
-    return valid;
-  } catch {
-    console.error('[admin-login] bcrypt comparison failed. Check the administrator configuration.');
-    return false;
-  }
+function profile(email) {
+  return { email, name: 'JB Talent Executive Admin', role: ROLE };
 }
 
-export function issueAdminToken(email) {
-  const cfg = validateServerConfig();
-  return jwt.sign({ email, role: 'superadmin' }, cfg.secret, { expiresIn: TTL_SECONDS });
+export function createAdminSession(cfg) {
+  const id = randomUUID();
+  const iat = Math.floor(Date.now() / 1000);
+  const token = jwt.sign({ email: cfg.email, role: ROLE, iat }, cfg.secret, {
+    algorithm: 'HS256', issuer: ISSUER, audience: AUDIENCE, subject: cfg.email,
+    jwtid: id, expiresIn: TTL_SECONDS,
+  });
+  const csrfToken = randomBytes(32).toString('base64url');
+  // Bound the number of active sessions for the single configured administrator.
+  if (sessions.size >= 64) sessions.delete(sessions.keys().next().value);
+  sessions.set(id, { csrfToken, expiresAt: (iat + TTL_SECONDS) * 1000, passwordHash: cfg.passwordHash });
+  return { token, csrfToken, admin: profile(cfg.email) };
+}
+
+export function revokeAdminSession(id) {
+  sessions.delete(id);
 }
 
 export function verifyAdminToken(token) {
-  if (!token) return null;
+  if (typeof token !== 'string' || !token) return null;
   try {
-    return jwt.verify(token, validateServerConfig().secret);
+    const cfg = validateServerConfig();
+    const claims = jwt.verify(token, cfg.secret, {
+      algorithms: ['HS256'], issuer: ISSUER, audience: AUDIENCE, subject: cfg.email,
+      maxAge: TTL_SECONDS,
+    });
+    if (claims.role !== ROLE || claims.email !== cfg.email || claims.aud !== AUDIENCE ||
+        typeof claims.jti !== 'string' || !Number.isSafeInteger(claims.iat) ||
+        !Number.isSafeInteger(claims.exp) || claims.iat > Math.floor(Date.now() / 1000) ||
+        claims.exp - claims.iat !== TTL_SECONDS) return null;
+    const session = sessions.get(claims.jti);
+    if (!session || session.expiresAt !== claims.exp * 1000 ||
+        session.expiresAt <= Date.now() || session.passwordHash !== cfg.passwordHash) return null;
+    return { id: claims.jti, csrfToken: session.csrfToken, admin: profile(cfg.email) };
   } catch {
     return null;
   }
 }
 
 export function requireAdmin(req, res, next) {
-  const token = req.cookies?.jb_admin || req.headers.authorization?.replace(/^Bearer\s+/i, '') || '';
-  const admin = verifyAdminToken(token);
-  if (!admin) return res.status(401).json({ error: 'Unauthorized: valid administrator session required.' });
-  req.admin = admin;
+  const session = verifyAdminToken(req.cookies?.jb_admin);
+  if (!session) return res.status(401).json({ error: 'A valid administrator session is required.' });
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const proof = req.get('X-CSRF-Token') || '';
+    if (!/^[A-Za-z0-9_-]{43}$/.test(proof) ||
+        !timingSafeEqual(Buffer.from(proof), Buffer.from(session.csrfToken))) {
+      return res.status(403).json({ error: 'Invalid CSRF token. Refresh the page and try again.' });
+    }
+  }
+  req.admin = session.admin;
+  // The verified JWT subject is the normalized account email. Keep a stable,
+  // pseudonymous actor across logins without copying it into each history row.
+  req.adminId = createHash('sha256').update(session.admin.email).digest('hex');
+  req.adminSessionId = session.id;
   next();
 }

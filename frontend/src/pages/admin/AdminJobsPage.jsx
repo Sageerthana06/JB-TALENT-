@@ -41,7 +41,7 @@ const EMPTY_JOB_FORM = {
 };
 
 export default function AdminJobsPage() {
-  const { token } = useAdminAuth();
+  const { csrfToken } = useAdminAuth();
 
   const [jobs, setJobs] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -64,7 +64,7 @@ export default function AdminJobsPage() {
   const loadJobs = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetchAdminJobs(token);
+      const res = await fetchAdminJobs();
       setJobs(res.jobs || []);
       setCategories(res.categories || []);
       setTypes(res.types || []);
@@ -73,7 +73,7 @@ export default function AdminJobsPage() {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     loadJobs();
@@ -174,10 +174,10 @@ export default function AdminJobsPage() {
     setSaving(true);
     try {
       if (editingJobId) {
-        await updateAdminJob(token, editingJobId, payload);
+        await updateAdminJob(csrfToken, editingJobId, payload);
         showToast(`Updated vacancy "${payload.title}"`);
       } else {
-        await createAdminJob(token, payload);
+        await createAdminJob(csrfToken, payload);
         showToast(`Published new vacancy "${payload.title}"`);
       }
       setModalOpen(false);
@@ -193,7 +193,7 @@ export default function AdminJobsPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await deleteAdminJob(token, deleteTarget.id);
+      await deleteAdminJob(csrfToken, deleteTarget.id);
       showToast(`Deleted vacancy "${deleteTarget.title}"`);
       setDeleteTarget(null);
       await loadJobs();

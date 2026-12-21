@@ -33,14 +33,14 @@ export function InteractiveTrendChart({ data = [] }) {
   ];
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-6">
+      <div className="flex flex-col justify-between gap-4">
         <div>
           <h3 className="text-base font-extrabold text-ink">
-            Recruitment Velocity &amp; Outcomes
+            Monthly applications
           </h3>
           <p className="text-xs text-ink-muted">
-            Monthly application volume and progression across pipeline stages
+            Applications grouped by submission month
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function InteractiveTrendChart({ data = [] }) {
             </div>
           )}
 
-          <div className="mt-6 grid h-60 grid-cols-6 items-end gap-2 border-b border-slate-200 pb-3 sm:gap-4">
+          <div className="mt-6 flex items-end gap-1 overflow-x-auto border-b border-slate-200 pb-3">
             {data.map((item, idx) => {
               const isHovered = hoveredIdx === idx;
               const appPct = Math.max(4, Math.round(((item.applications || 0) / maxVal) * 100));
@@ -111,8 +111,9 @@ export function InteractiveTrendChart({ data = [] }) {
                   key={item.month}
                   type="button"
                   onMouseEnter={() => setHoveredIdx(idx)}
+                  onFocus={() => setHoveredIdx(idx)}
                   onClick={() => setHoveredIdx(idx)}
-                  className={`group flex h-full flex-col items-center justify-end rounded-xl px-1 pt-2 transition-colors focus:outline-none ${
+                  className={`group flex min-w-[54px] flex-1 flex-col items-center justify-end rounded-xl px-1 pt-2 transition-colors focus-visible:ring-2 ${
                     isHovered ? 'bg-ice-100/70' : 'hover:bg-softbg'
                   }`}
                 >
@@ -179,7 +180,7 @@ export function InteractivePipelineDonut({ kpis }) {
       badge: 'bg-sky-400',
     },
     {
-      key: 'Under Review',
+      key: 'Reviewing',
       label: 'Under Review',
       value: kpis?.underReview || 0,
       color: '#1455B8',
@@ -193,7 +194,7 @@ export function InteractivePipelineDonut({ kpis }) {
       badge: 'bg-brandpurple-600',
     },
     {
-      key: 'Interview',
+      key: 'Interviewed',
       label: 'Interview',
       value: kpis?.interview || 0,
       color: '#E5B84B',
@@ -228,9 +229,9 @@ export function InteractivePipelineDonut({ kpis }) {
   const activeSegment = segments.find((s) => s.key === hoveredKey) || null;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card">
-      <h3 className="text-base font-extrabold text-ink">6-Stage Pipeline Distribution</h3>
-      <p className="text-xs text-ink-muted">Hover a ring segment or legend item for stage share</p>
+    <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-6">
+      <h3 className="text-base font-extrabold text-ink">Applications by status</h3>
+      <p className="text-xs text-ink-muted">Share of all applications at each stage</p>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
         <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
@@ -280,7 +281,7 @@ export function InteractivePipelineDonut({ kpis }) {
           </div>
         </div>
 
-        <div className="grid min-w-0 flex-[1_1_180px] grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid min-w-0 flex-[1_1_180px] grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
           {segments.map((seg) => {
             const pct = totalApplications > 0 ? Math.round((seg.value / totalApplications) * 100) : 0;
             const isHovered = hoveredKey === seg.key;

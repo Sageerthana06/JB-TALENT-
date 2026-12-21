@@ -27,9 +27,9 @@ function NotFoundPage() {
           Explore active career opportunities or return to the JB TALENT home page.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to="/" className="btn-primary">
-            Go to Home
-          </Link>
+          <a href="/" className="btn-primary">
+            Go to Public Website
+          </a>
           <Link to="/jobs" className="btn-outline">
             Browse Jobs
           </Link>
@@ -42,7 +42,7 @@ function NotFoundPage() {
 export default function App() {
   return (
     <AdminAuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename="/portal">
         <Routes>
           {/* Public Job Seeker Portal */}
           <Route element={<PublicLayout />}>

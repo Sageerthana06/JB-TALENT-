@@ -5,13 +5,13 @@ import { useVacancies } from '../../services/useVacancies';
 
 // Map the wizard to the existing API. Keep the first qualification and most
 // recent job available to the existing admin filters and analytics.
-async function sendDossier({ values, skills, languages, fresher, cv }) {
+async function sendDossier({ jobId, values, skills, languages, fresher, cv }) {
   const locationParts = String(values.location || '').split(',').map((part) => part.trim()).filter(Boolean);
   const city = locationParts[0] || values.location || '';
   const country = locationParts.slice(1).join(', ') || locationParts[0] || '';
   const experienceMap = { Fresher: 0, '1-2': 1.5, '3-5': 4, '6-10': 8, '10+': 11 };
   const fields = {
-    jobId: 'general',
+    jobId,
     position: String(values.position || '').trim(),
     fullName: values.fullName,
     email: values.email,
@@ -53,7 +53,7 @@ export function ApplicationSection({ jobs, loading, error, retry, jobId }) {
     <section id="apply" tabIndex={-1} aria-label="Application" className="jb-application">
       {loading ? <p className="jb-width" role="status">Loading application…</p> :
         error ? <p className="jb-width" role="alert">Couldn’t load the jobs. <button onClick={retry}>Try again</button></p> :
-        unavailable ? <p className="jb-width" role="alert">This vacancy is unavailable. <a href="/jobs">Browse open roles</a></p> :
+        unavailable ? <p className="jb-width" role="alert">This vacancy is unavailable. <a href="/portal/jobs">Browse open roles</a></p> :
         <div ref={ref} className="application-root" tabIndex={-1} />}
     </section>
   );

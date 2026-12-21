@@ -4,7 +4,7 @@ const STATUS_STYLES = {
     text: 'text-electric-700',
     dot: 'bg-sky-400',
   },
-  'Under Review': {
+  Reviewing: {
     bg: 'bg-ice-100 border-royal-300',
     text: 'text-royal-700',
     dot: 'bg-royal-600',
@@ -14,7 +14,7 @@ const STATUS_STYLES = {
     text: 'text-brandpurple-700',
     dot: 'bg-brandpurple-600',
   },
-  Interview: {
+  Interviewed: {
     bg: 'bg-gold-50 border-gold-300',
     text: 'text-gold-700',
     dot: 'bg-gold-500',
@@ -49,21 +49,39 @@ const STATUS_STYLES = {
 
 export const APPLICATION_STATUSES = [
   'New',
-  'Under Review',
+  'Reviewing',
   'Shortlisted',
-  'Interview',
+  'Interviewed',
   'Rejected',
   'Hired',
 ];
 
+export const APPLICATION_STATUS_LABELS = {
+  New: 'New',
+  Reviewing: 'Under Review',
+  Shortlisted: 'Shortlisted',
+  Interviewed: 'Interview',
+  Rejected: 'Rejected',
+  Hired: 'Hired',
+};
+
+export function getApplicationStatusLabel(status) {
+  return APPLICATION_STATUS_LABELS[status] || status;
+}
+
 export default function StatusBadge({ status }) {
-  const style = STATUS_STYLES[status] || STATUS_STYLES.New;
+  const canonicalStatus = status === 'Under Review'
+    ? 'Reviewing'
+    : status === 'Interview'
+      ? 'Interviewed'
+      : status;
+  const style = STATUS_STYLES[canonicalStatus] || STATUS_STYLES.New;
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${style.bg} ${style.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-      {status}
+      {getApplicationStatusLabel(canonicalStatus)}
     </span>
   );
 }

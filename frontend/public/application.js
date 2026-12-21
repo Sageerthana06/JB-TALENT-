@@ -82,6 +82,15 @@
       return field(name, label, control, required, wide);
     }
 
+    const general = { id: '', title: 'General Talent Pool (Any Suitable Role)' };
+    const unavailable = 'This vacancy is no longer available. Choose another vacancy or enter a general position.';
+    function setPosition(job) {
+      position.value = job?.title || '';
+      position.dataset.jobId = job?.id || '';
+      $('.submit-error').textContent = '';
+      showError(position, '');
+    }
+
     function positionField(control) {
       const wrapper = field('position', 'Applying For Position', control, true, true);
       wrapper.classList.add('position-combobox');
@@ -103,20 +112,13 @@
 
       function render() {
         const query = control.value.trim().toLowerCase();
-        const general = 'General Talent Pool (Any Suitable Role)';
-        suggestions = [];
-        if (!query) {
-          suggestions.push(general);
-          if (document.activeElement === control) suggestions.push(...jobs.map((job) => job.title).filter(Boolean));
-        } else {
-          suggestions.push(...jobs.map((job) => job.title).filter((title) => title && title.toLowerCase().includes(query)));
-        }
-        suggestions = [...new Map(suggestions.map((title) => [title.toLowerCase(), title])).entries()].map(([, title]) => title).slice(0, 8);
+        suggestions = (query ? jobs.filter(job => job.title.toLowerCase().includes(query)) : [general, ...jobs]).slice(0, 8);
         list.replaceChildren();
-        suggestions.forEach((title, index) => {
+        suggestions.forEach((job, index) => {
           const option = document.createElement('li');
           option.id = 'position-option-' + index;
-          option.textContent = title;
+          const duplicate = job.id && jobs.some(other => other.id !== job.id && other.title === job.title);
+          option.textContent = duplicate ? [job.title, job.company, job.location, job.id].join(' · ') : job.title;
           option.setAttribute('role', 'option');
           option.onmousedown = (event) => {
             event.preventDefault();
@@ -131,13 +133,17 @@
 
       function selectSuggestion(index) {
         if (!suggestions[index]) return;
-        control.value = suggestions[index];
-        control.dispatchEvent(new Event('input', { bubbles: true }));
+        setPosition(suggestions[index]);
+        saveDraft();
+        updateNext();
         close();
       }
 
       control.onfocus = render;
       control.oninput = () => {
+        // Free text, even an exact title match, does not select a vacancy.
+        control.dataset.jobId = '';
+        $('.submit-error').textContent = '';
         control.value = control.value.slice(0, 80);
         render();
         saveDraft();
@@ -192,9 +198,6 @@
     position.setAttribute('aria-autocomplete', 'list');
     position.setAttribute('aria-expanded', 'false');
     position.setAttribute('aria-controls', 'position-suggestions');
-    const selectedJob = jobs.find((job) => job.id === jobId);
-    position.value = selectedJob?.title || (jobId === 'general' ? 'General Talent Pool (Any Suitable Role)' : '');
-    position.dataset.jobId = selectedJob?.id || '';
 
     const personal = addSection(0, '');
     const personalGrid = el('div', '', 'field-grid');
@@ -292,7 +295,7 @@
         }
       });
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ values, skills, languages, fresher: $('#jb-fresher').checked, consent: $('#consent').checked, current }));
+        localStorage.setItem(storageKey, JSON.stringify({ values, jobId: position.dataset.jobId, skills, languages, fresher: $('#jb-fresher').checked, consent: $('#consent').checked, current }));
         $('.draft-status').textContent = 'Draft saved on this device.';
       } catch { $('.draft-status').textContent = 'Storage unavailable. Keep this tab open to retain progress.'; }
     }
@@ -300,6 +303,14 @@
 
     restoreControls();
     if (draft.current && Number.isInteger(draft.current)) current = Math.min(4, Math.max(0, draft.current));
+    // An explicit Apply link takes priority over the last saved vacancy.
+    const requested = jobId || draft.jobId;
+    if (requested) {
+      const vacancy = requested === 'general' ? general : jobs.find(job => job.id === requested);
+      setPosition(vacancy);
+      if (!vacancy || (jobId && jobId !== draft.jobId)) current = 0;
+      if (!vacancy) showError(position, unavailable);
+    }
 
     function errorFor(control) {
       const value = (control.value || '').trim();
@@ -510,6 +521,7 @@
       if (confirm('Clear your application and remove the saved draft from this device?')) {
         clearDraft();
         form.reset();
+        setPosition(null);
         skills = [];
         languages = [];
         cv = null;
@@ -543,7 +555,7 @@
       form.setAttribute('aria-busy', 'true');
       $('.step-actions .primary').textContent = 'Submitting…';
       try {
-        const dossier = { values: readValues(), skills, languages, fresher: $('#jb-fresher').checked, cv };
+        const dossier = { jobId: position.dataset.jobId || 'general', values: readValues(), skills, languages, fresher: $('#jb-fresher').checked, cv };
         let reference;
         if (submit) {
           reference = await submit(dossier);
@@ -552,7 +564,7 @@
           const parts = String(values.location || '').split(',').map((part) => part.trim()).filter(Boolean);
           const exp = { Fresher: 0, '1-2': 1.5, '3-5': 4, '6-10': 8, '10+': 11 };
           const payload = new FormData();
-          payload.append('jobId', 'general');
+          payload.append('jobId', dossier.jobId);
           payload.append('position', String(values.position || '').trim());
           payload.append('fullName', values.fullName || '');
           payload.append('email', values.email || '');
@@ -574,7 +586,7 @@
           payload.append('resume', cv);
           const response = await fetch('/api/applications', { method: 'POST', body: payload });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || 'Submission failed.');
+          if (!response.ok) throw Object.assign(new Error('Submission failed.'), { status: response.status });
           reference = data.application?.application_reference || data.application?.referenceCode;
         }
         completed = true;
@@ -586,12 +598,17 @@
         $('.receipt').hidden = false;
         $('.receipt').focus();
       } catch (error) {
-        $('.submit-error').textContent = 'Submission failed. Please try again.';
+        if (error.status === 409) {
+          showStep(0);
+          showError(position, unavailable);
+        } else {
+          $('.submit-error').textContent = 'Submission failed. Please try again.';
+        }
       } finally {
         sending = false;
         form.inert = false;
         form.removeAttribute('aria-busy');
-        if (!completed) $('.step-actions .primary').textContent = 'Submit Application';
+        if (!completed && current === 4) $('.step-actions .primary').textContent = 'Submit Application';
       }
     }
 
@@ -609,10 +626,15 @@
     $('.draft-status').textContent = draft.values ? 'Draft restored. Reattach your CV before submitting.' : 'Your draft is saved on this device as you type.';
     showStep(current, false);
     root.onpositionchange = (nextJob) => {
+      if (sending) return;
+      if (completed) {
+        mount(root, { jobs, jobId: nextJob, submit });
+        return;
+      }
       const selected = jobs.find((job) => job.id === nextJob);
-      position.value = selected?.title || '';
-      position.dispatchEvent(new Event('input', { bubbles: true }));
+      setPosition(selected);
       showStep(0, false);
+      if (!selected) showError(position, unavailable);
     };
     return { selectPosition: (nextJob) => root.onpositionchange(nextJob) };
   }

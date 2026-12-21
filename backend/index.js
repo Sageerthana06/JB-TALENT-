@@ -9,6 +9,14 @@ if (isMain) {
   const port = getServerPort();
   validateServerConfig();
 
+  try {
+    const { assertDatabaseReady } = await import('./db.js');
+    await assertDatabaseReady();
+  } catch {
+    console.error('Database not ready. Check connectivity, the application schema migration and role grants.');
+    process.exit(1);
+  }
+
   const app = createApp();
   const server = app.listen(port, () => {
     console.log(`JB TALENT Express server running at http://localhost:${port}`);

@@ -1,23 +1,21 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
-import { createApplicant, getJobById, getUploadsDir, updateApplicant } from '../store/dataStore.js';
+import { createApplicant, getJobById, getUploadsDir, updateApplicant, VacancyUnavailableError } from '../store/dataStore.js';
+import { pool } from '../db.js';
+import { createCvStorage, runCvApplicationWorkflow } from '../storage/cvStorage.js';
+import { acceptsCvMetadata, hasValidCvContent, MAX_CV_BYTES } from '../storage/cvValidation.js';
 
 const router = Router();
-
-const ALLOWED_EXTENSIONS = new Set(['.pdf', '.doc', '.docx']);
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/octet-stream',
-]);
+const cvStorage = createCvStorage();
+const cloudinaryTempDir = path.join(os.tmpdir(), 'jb-talent-cv-temp');
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    const uploadsDir = getUploadsDir();
+    const uploadsDir = cvStorage.provider === 'cloudinary' ? cloudinaryTempDir : getUploadsDir();
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
@@ -25,19 +23,16 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname || '').toLowerCase();
-    const safeExt = ALLOWED_EXTENSIONS.has(ext) ? ext : '.pdf';
-    cb(null, `cv-${crypto.randomUUID()}${safeExt}`);
+    cb(null, `cv-${crypto.randomUUID()}${ext}`);
   },
 });
 
 const upload = multer({
   storage,
-  // Multer triggers LIMIT_FILE_SIZE at the threshold, including equality.
-  limits: { fileSize: 5 * 1024 * 1024 + 1, files: 1 },
+  // Multer 2.5 includes the exact size boundary.
+  limits: { fileSize: MAX_CV_BYTES, files: 1, fields: 64, fieldSize: 64 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase();
-    const mime = String(file.mimetype || '').toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(ext) || (mime && !ALLOWED_MIME_TYPES.has(mime))) {
+    if (!acceptsCvMetadata(file)) {
       const err = new Error('Only PDF, DOC and DOCX resume files are accepted.');
       err.status = 400;
       return cb(err);
@@ -61,7 +56,8 @@ function isValidLinkedinUrl(url) {
   if (!url) return true;
   try {
     const parsed = new URL(url);
-    return ['http:', 'https:'].includes(parsed.protocol) && parsed.hostname.toLowerCase().includes('linkedin.com');
+    return ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password
+      && /(^|\.)linkedin\.com$/i.test(parsed.hostname);
   } catch {
     return false;
   }
@@ -103,8 +99,8 @@ function removeUploadedFile(file) {
 }
 
 function sanitizePublicApplication(record) {
-  const { cv_path, resumeStoredName, ...safeRecord } = record;
-  return safeRecord;
+  const { id, application_reference, full_name, position, status, cv_filename, cv_size } = record;
+  return { id, application_reference, referenceCode: application_reference, full_name, position, status, cv_filename, cv_size };
 }
 
 const handleCvUpload = upload.fields([
@@ -113,125 +109,149 @@ const handleCvUpload = upload.fields([
 ]);
 
 // POST /api/applications - Public candidate application submission
-router.post('/', handleCvUpload, (req, res) => {
+router.post('/', handleCvUpload, async (req, res) => {
   const uploadedFile = req.files?.resume?.[0] || req.files?.cv?.[0] || null;
   const body = req.body || {};
 
-  const jobId = sanitizeText(body.jobId, 80);
-  const fullName = sanitizeText(body.fullName, 160);
-  const email = sanitizeText(body.email, 200).toLowerCase();
-  const phone = sanitizeText(body.phone, 50);
-  const country = sanitizeText(body.country, 120);
-  const city = sanitizeText(body.city, 120);
-  const preferredLocation = sanitizeText(body.preferredLocation, 160);
-  const currentJobTitle = sanitizeText(body.currentJobTitle, 160);
-  const education = sanitizeText(body.education, 200);
-  const currentSalary = sanitizeText(body.currentSalary, 120);
-  const expectedSalary = sanitizeText(body.expectedSalary, 120);
-  const linkedinUrl = sanitizeText(body.linkedinUrl, 300);
-  const coverLetter = sanitizeText(body.coverLetter, 5000);
-  const rawExperienceYears = body.experienceYears;
-  const parsedSkills = parseSkills(body.skills);
+  try {
+    if (uploadedFile && !(await hasValidCvContent(uploadedFile))) {
+      removeUploadedFile(uploadedFile);
+      const message = 'Upload a valid, unencrypted PDF, DOC or DOCX that matches its file extension.';
+      return res.status(400).json({ error: message, errors: { resume: message } });
+    }
+    const jobId = body.jobId ?? '';
+    if (typeof jobId !== 'string' || jobId !== sanitizeText(jobId, 80)) {
+      removeUploadedFile(uploadedFile);
+      return res.status(400).json({ error: 'Invalid vacancy ID.' });
+    }
+    const fullName = sanitizeText(body.fullName, 160);
+    const email = sanitizeText(body.email, 200).toLowerCase();
+    const phone = sanitizeText(body.phone, 50);
+    const country = sanitizeText(body.country, 120);
+    const city = sanitizeText(body.city, 120);
+    const preferredLocation = sanitizeText(body.preferredLocation, 160);
+    const currentJobTitle = sanitizeText(body.currentJobTitle, 160);
+    const education = sanitizeText(body.education, 200);
+    const currentSalary = sanitizeText(body.currentSalary, 120);
+    const expectedSalary = sanitizeText(body.expectedSalary, 120);
+    const linkedinUrl = sanitizeText(body.linkedinUrl, 300);
+    const coverLetter = sanitizeText(body.coverLetter, 5000);
+    const rawExperienceYears = body.experienceYears;
+    const parsedSkills = parseSkills(body.skills);
 
-  const matchedJob = jobId && jobId !== 'general' ? getJobById(jobId) : null;
-  const activeJob = matchedJob && matchedJob.status === 'Active' ? matchedJob : null;
-  const position = activeJob ? activeJob.title : sanitizeText(body.position, 200);
+    const specific = jobId && jobId !== 'general';
+    const activeJob = specific ? await getJobById(jobId, { openOnly: true }) : null;
+    if (specific && !activeJob) throw new VacancyUnavailableError();
+    const position = activeJob ? activeJob.title : sanitizeText(body.position, 200);
 
-  const consentValue = body.privacyConsent;
-  const privacyConsent = consentValue === true || String(consentValue).toLowerCase() === 'true';
+    const consentValue = body.privacyConsent;
+    const privacyConsent = consentValue === true || String(consentValue).toLowerCase() === 'true';
 
-  const errors = {};
-  if (!fullName || fullName.length < 2) errors.fullName = 'Full name is required.';
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = 'A valid email address is required.';
-  }
-  if (!phone || phone.replace(/[^\d+]/g, '').length < 7) {
-    errors.phone = 'A valid Phone / WhatsApp number is required.';
-  }
-  if (!country) errors.country = 'Current country is required.';
-  if (!city) errors.city = 'Current city is required.';
-  if (!position) errors.position = 'Position applying for is required.';
-  if (!preferredLocation) errors.preferredLocation = 'Preferred job location is required.';
-  if (!currentJobTitle) errors.currentJobTitle = 'Current job title is required.';
+    const errors = {};
+    if (!fullName || fullName.length < 2) errors.fullName = 'Full name is required.';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'A valid email address is required.';
+    }
+    if (!phone || phone.replace(/[^\d+]/g, '').length < 7) {
+      errors.phone = 'A valid Phone / WhatsApp number is required.';
+    }
+    if (!country) errors.country = 'Current country is required.';
+    if (!city) errors.city = 'Current city is required.';
+    if (!position) errors.position = 'Position applying for is required.';
+    if (!preferredLocation) errors.preferredLocation = 'Preferred job location is required.';
+    if (!currentJobTitle) errors.currentJobTitle = 'Current job title is required.';
 
-  const expNum = Number(rawExperienceYears);
-  if (
-    rawExperienceYears === undefined ||
-    rawExperienceYears === null ||
-    String(rawExperienceYears).trim() === '' ||
-    Number.isNaN(expNum) ||
-    expNum < 0 ||
-    expNum > 60
-  ) {
-    errors.experienceYears = 'Please provide valid years of experience (0–60).';
-  }
+    const expNum = Number(rawExperienceYears);
+    if (
+      rawExperienceYears === undefined ||
+      rawExperienceYears === null ||
+      String(rawExperienceYears).trim() === '' ||
+      Number.isNaN(expNum) ||
+      expNum < 0 ||
+      expNum > 60
+    ) {
+      errors.experienceYears = 'Please provide valid years of experience (0–60).';
+    }
 
-  if (!education) errors.education = 'Highest education is required.';
-  if (!expectedSalary) errors.expectedSalary = 'Expected salary is required.';
-  if (linkedinUrl && !isValidLinkedinUrl(linkedinUrl)) {
-    errors.linkedinUrl = 'Please enter a valid LinkedIn profile URL.';
-  }
-  if (!coverLetter || coverLetter.length < 20) {
-    errors.coverLetter = 'Please provide a cover letter (at least 20 characters).';
-  }
-  if (!privacyConsent) {
-    errors.privacyConsent = 'Privacy Policy consent is required.';
-  }
-  if (parsedSkills.length === 0) {
-    errors.skills = 'Please provide at least one core skill.';
-  }
-  if (!uploadedFile) {
-    errors.resume = 'Please upload your CV (PDF or DOC, up to 5 MB).';
-  }
+    if (!education) errors.education = 'Highest education is required.';
+    if (!expectedSalary) errors.expectedSalary = 'Expected salary is required.';
+    if (linkedinUrl && !isValidLinkedinUrl(linkedinUrl)) {
+      errors.linkedinUrl = 'Please enter a valid LinkedIn profile URL.';
+    }
+    if (!coverLetter || coverLetter.length < 20) {
+      errors.coverLetter = 'Please provide a cover letter (at least 20 characters).';
+    }
+    if (!privacyConsent) {
+      errors.privacyConsent = 'Privacy Policy consent is required.';
+    }
+    if (parsedSkills.length === 0) {
+      errors.skills = 'Please provide at least one core skill.';
+    }
+    if (!uploadedFile) {
+      errors.resume = 'Please upload your CV (PDF, DOC or DOCX, up to 5 MB).';
+    }
 
-  if (Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0) {
+      removeUploadedFile(uploadedFile);
+      return res.status(400).json({ error: 'Please correct the highlighted fields.', errors });
+    }
+
+    const cvFilename = sanitizeOriginalFilename(uploadedFile.originalname);
+    const address = sanitizeText(body.address, 250) || `${city}, ${country}`;
+    const experience = sanitizeText(body.experience, 2000) || `${currentJobTitle} (${expNum} years experience)`;
+
+    const createdWithCvUrl = await runCvApplicationWorkflow({
+      storage: cvStorage,
+      uploadedFile,
+      applicantPayload: {
+        job_id: activeJob?.id ?? null,
+        position,
+        jobTitle: position,
+        full_name: fullName,
+        fullName,
+        email,
+        phone,
+        country,
+        city,
+        address,
+        preferred_location: preferredLocation,
+        current_job_title: currentJobTitle,
+        experience_years: expNum,
+        experience,
+        education,
+        education_history: sanitizeText(body.educationHistory, 10000),
+        languages: sanitizeText(body.languages, 300),
+        proficiencies: sanitizeText(body.proficiencies, 5000),
+        current_salary: currentSalary,
+        expected_salary: expectedSalary,
+        linkedin_url: linkedinUrl,
+        cv_filename: cvFilename,
+        cv_size: uploadedFile.size,
+        resumeOriginalName: cvFilename,
+        resumeSize: uploadedFile.size,
+        cover_letter: coverLetter,
+        privacy_consent: privacyConsent,
+        skills: parsedSkills,
+      },
+      createApplicant,
+      updateApplicant,
+      deleteIncompleteApplication: async (id) => {
+        await pool.query('DELETE FROM applications WHERE id = $1', [id]);
+      },
+      removeLocalFile: removeUploadedFile,
+    });
+    res.set('Cache-Control', 'no-store');
+    return res.status(201).json({
+      message: 'Application submitted successfully.',
+      application: sanitizePublicApplication(createdWithCvUrl),
+    });
+  } catch (error) {
     removeUploadedFile(uploadedFile);
-    return res.status(400).json({ error: 'Please correct the highlighted fields.', errors });
+    if (error instanceof VacancyUnavailableError) {
+      return res.status(409).json({ error: 'This vacancy is no longer available.' });
+    }
+    return res.status(500).json({ error: 'Unable to submit application. Please try again.' });
   }
-
-  const cvFilename = sanitizeOriginalFilename(uploadedFile.originalname);
-  const address = sanitizeText(body.address, 250) || `${city}, ${country}`;
-  const experience = sanitizeText(body.experience, 2000) || `${currentJobTitle} (${expNum} years experience)`;
-
-  const created = createApplicant({
-    job_id: activeJob ? activeJob.id : 'general',
-    jobId: activeJob ? activeJob.id : 'general',
-    position,
-    jobTitle: position,
-    full_name: fullName,
-    fullName,
-    email,
-    phone,
-    country,
-    city,
-    address,
-    preferred_location: preferredLocation,
-    current_job_title: currentJobTitle,
-    experience_years: expNum,
-    experience,
-    education,
-    education_history: sanitizeText(body.educationHistory, 10000),
-    languages: sanitizeText(body.languages, 300),
-    proficiencies: sanitizeText(body.proficiencies, 5000),
-    current_salary: currentSalary,
-    expected_salary: expectedSalary,
-    linkedin_url: linkedinUrl,
-    cv_filename: cvFilename,
-    cv_path: uploadedFile.filename,
-    cv_size: uploadedFile.size,
-    resumeOriginalName: cvFilename,
-    resumeStoredName: uploadedFile.filename,
-    resumeSize: uploadedFile.size,
-    cover_letter: coverLetter,
-    privacy_consent: privacyConsent,
-    skills: parsedSkills,
-  });
-
-  const createdWithCvUrl = updateApplicant(created.id, { cv_url: `/api/admin/applications/${created.id}/cv` }) || created;
-  return res.status(201).json({
-    message: 'Application submitted successfully.',
-    application: sanitizePublicApplication(createdWithCvUrl),
-  });
 });
 
 export default router;

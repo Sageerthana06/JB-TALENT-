@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { InteractivePipelineDonut, InteractiveTrendChart } from '../../components/InteractiveCharts';
-import { useAdminAuth } from '../../context/AdminAuthContext';
 import { downloadApplicantsCsvReport, fetchAdminOverview } from '../../services/api';
 
 const EMPTY_ANALYTICS = {
@@ -32,7 +31,6 @@ const EMPTY_ANALYTICS = {
 };
 
 export default function AdminAnalyticsPage() {
-  const { token } = useAdminAuth();
   const [overview, setOverview] = useState(EMPTY_ANALYTICS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -43,7 +41,7 @@ export default function AdminAnalyticsPage() {
     async function load() {
       setLoadError('');
       try {
-        const res = await fetchAdminOverview(token);
+        const res = await fetchAdminOverview();
         if (active && res) setOverview(res);
       } catch (err) {
         if (active) {
@@ -58,12 +56,12 @@ export default function AdminAnalyticsPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, []);
 
   const handleExportCsv = async () => {
     setExporting(true);
     try {
-      await downloadApplicantsCsvReport(token);
+      await downloadApplicantsCsvReport();
     } catch (err) {
       console.error(err);
     } finally {

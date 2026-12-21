@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import cors from 'cors';
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { assertDatabaseReady } from './db.js';
+import { configurePublicApi } from './middleware/publicApi.js';
 import adminRouter from './routes/admin.js';
 import applicationsRouter from './routes/applications.js';
 import jobsRouter from './routes/jobs.js';
@@ -11,17 +13,51 @@ import { loadEnvFiles } from './utils/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export function createApp({ serveClientDist = true } = {}) {
+export function createApp({
+  serveClientDist = true,
+  clientDist = path.resolve(__dirname, '../frontend/dist'),
+} = {}) {
   loadEnvFiles();
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(cors({ origin: true, credentials: true }));
+  const production = process.env.NODE_ENV === 'production';
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        baseUri: ["'none'"],
+        frameAncestors: ["'none'"],
+        connectSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        fontSrc: ["'self'", 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        upgradeInsecureRequests: production ? [] : null,
+      },
+    },
+    xFrameOptions: { action: 'deny' },
+    strictTransportSecurity: production ? { maxAge: 31536000, includeSubDomains: false } : false,
+  }));
+  app.use((_req, res, next) => {
+    res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+  app.use('/api/admin', (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
+  configurePublicApi(app);
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      await assertDatabaseReady();
+    } catch {
+      return res.status(503).json({ status: 'unavailable' });
+    }
     res.json({
       status: 'ok',
       service: 'JB TALENT Recruitment API',
@@ -38,12 +74,38 @@ export function createApp({ serveClientDist = true } = {}) {
   });
 
   if (serveClientDist) {
-    const clientDist = path.resolve(__dirname, '../frontend/dist');
     if (fs.existsSync(clientDist)) {
+      const portalHtmlPath = path.join(clientDist, 'portal.html');
+      const portalAssetsDir = path.join(clientDist, 'assets');
+
+      app.use('/portal/assets', express.static(portalAssetsDir, { redirect: false }));
+      app.use('/portal', express.static(clientDist, { index: false, redirect: false }));
       app.use(express.static(clientDist, { redirect: false }));
-      app.get('*', (req, res, next) => {
-        if (req.path.startsWith('/api/')) return next();
-        res.sendFile(path.join(clientDist, 'portal.html'));
+
+      app.use((req, res, next) => {
+        const isPortalAssetNamespace =
+          req.path === '/portal/assets'
+          || req.path.startsWith('/portal/assets/');
+        const isPortalFileRequest =
+          req.path.startsWith('/portal/')
+          && path.extname(req.path) !== '';
+        if (isPortalAssetNamespace || isPortalFileRequest) {
+          return res.status(404).json({ error: 'Portal asset not found.' });
+        }
+        return next();
+      });
+
+      app.get(['/portal', '/portal/*'], (_req, res, next) => {
+        if (!fs.existsSync(portalHtmlPath)) return next();
+
+        fs.readFile(portalHtmlPath, 'utf8', (error, html) => {
+          if (error) return next(error);
+          res.type('html').send(html);
+        });
+      });
+
+      app.use((_req, res) => {
+        return res.status(404).json({ error: 'Page not found.' });
       });
     }
   }

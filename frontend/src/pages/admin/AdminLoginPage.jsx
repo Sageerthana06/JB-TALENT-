@@ -1,6 +1,6 @@
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import officialLogo from '../../assets/jb-talent-logo.jpg';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
@@ -13,7 +13,8 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const destination = location.state?.from?.pathname || '/admin';
+  const from = location.state?.from;
+  const destination = from?.pathname?.startsWith('/admin/') ? from.pathname + (from.search || '') : '/admin';
 
   if (isAuthenticated) {
     return <Navigate to={destination} replace />;
@@ -154,9 +155,9 @@ export default function AdminLoginPage() {
             {!submitting && <ArrowRight className="h-4 w-4" />}
           </button>
         </form>
-        <Link to="/" className="mt-4 block py-3 text-center text-sm font-semibold text-royal-700 hover:underline">
+        <a href="/" className="mt-4 block py-3 text-center text-sm font-semibold text-royal-700 hover:underline">
           Return to JB TALENT
-        </Link>
+        </a>
       </div>
     </div>
   );

@@ -16,13 +16,13 @@ import { useAdminAuth } from '../context/AdminAuthContext';
 
 const ADMIN_NAV = [
   { label: 'Dashboard Overview', to: '/admin', icon: LayoutDashboard, end: true },
-  { label: 'Applicant Management', to: '/admin/applicants', icon: Users },
+  { label: 'Applications', to: '/admin/applicants', icon: Users },
   { label: 'Job Vacancies', to: '/admin/jobs', icon: Briefcase },
   { label: 'Reports & Analytics', to: '/admin/analytics', icon: BarChart3 },
 ];
 
 export default function AdminLayout() {
-  const { isAuthenticated, loading, admin, logout } = useAdminAuth();
+  const { isAuthenticated, loading, admin, logout, logoutError } = useAdminAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -47,16 +47,11 @@ export default function AdminLayout() {
     ) || ADMIN_NAV[0];
 
   const SidebarContent = () => (
-    <div className="flex h-full flex-col justify-between bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 text-ice-100">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-navy-900 text-ice-100">
       <div>
         <div className="border-b border-white/10 px-5 py-6">
-          <BrandLogo size="sm" dark showText showGroup />
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-gold-400/35 bg-navy-950/75 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold-300">
-            <ShieldCheck className="h-3.5 w-3.5 text-gold-400" />
-            Enterprise Admin Suite
-          </div>
+          <BrandLogo size="sm" dark showText />
         </div>
-
         <nav className="mt-6 space-y-1.5 px-3" aria-label="Admin Navigation">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
@@ -69,7 +64,7 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-royal-600 to-electric-600 text-white shadow-blue-glow ring-1 ring-sky-400/50'
+                      ? 'bg-royal-600 text-white ring-1 ring-white/10'
                       : 'text-ice-200/85 hover:bg-white/10 hover:text-white'
                   }`
                 }
@@ -112,7 +107,7 @@ export default function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-softbg">
       {/* Desktop Navy Sidebar */}
-      <aside className="hidden w-72 shrink-0 border-r border-navy-900 lg:block">
+      <aside className="hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">
           <SidebarContent />
         </div>
@@ -153,16 +148,13 @@ export default function AdminLayout() {
             </button>
             <div>
               <h1 className="text-base font-extrabold text-ink sm:text-lg">{currentNav.label}</h1>
-              <p className="hidden text-xs text-ink-muted sm:block">
-                JB TALENT &bull; Recruitment Operations Command Center &bull; Powered by JB GROUP
-              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 rounded-full border border-brandteal-200 bg-brandteal-50 px-3 py-1 text-xs font-semibold text-brandteal-700 sm:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-brandteal-600" />
-              Secure Session Active
+              <ShieldCheck className="h-4 w-4" />
+              Administrator
             </div>
             <button
               type="button"
@@ -175,7 +167,8 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-[1680px] flex-1 p-4 sm:p-6 xl:p-8">
+          {logoutError && <p role="alert" className="mb-4 text-red-700">{logoutError}</p>}
           <Outlet />
         </main>
       </div>

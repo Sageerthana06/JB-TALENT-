@@ -139,22 +139,21 @@
       throw new Error('Unable to load vacancies');
     }
   }
-  $('#results').addEventListener('click', (event) => {
-    const job = event.target.closest('[data-apply]');
-    if (!job) return;
-    application.selectPosition(job.dataset.apply);
-    if (location.hash !== '#apply') history.pushState(null, '', '#apply');
-    $('#apply').focus({ preventScroll: true });
-    $('#apply').scrollIntoView();
-  });
-
   $('#results').setAttribute('aria-busy', 'true');
   $('#job-count').textContent = 'Loading vacancies…';
   $('#results').innerHTML = '<div class="vacancy-skeleton"></div><div class="vacancy-skeleton"></div><div class="vacancy-skeleton"></div>';
   getJobs().then((realJobs) => {
     jobs = realJobs;
     $('#results').removeAttribute('aria-busy');
-    window.JBApplication.mount($('#apply'), { jobs });
+    const application = window.JBApplication.mount($('#apply'), { jobs });
+    $('#results').addEventListener('click', (event) => {
+      const job = event.target.closest('[data-apply]');
+      if (!job) return;
+      application.selectPosition(job.dataset.apply);
+      if (location.hash !== '#apply') history.pushState(null, '', '#apply');
+      $('#apply').focus({ preventScroll: true });
+      $('#apply').scrollIntoView();
+    });
     renderCategories();
     filterJobs();
   }).catch(() => {

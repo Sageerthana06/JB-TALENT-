@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  JBSite.mountHeader(document.querySelector('header'), {
+    home: '../index.html', logo: '../jb-talent-logo.jpg', current: 'admin',
+  });
+
   const form = document.getElementById('admin-login');
   const password = form.elements.password;
   const toggle = form.querySelector('.password-toggle');
@@ -47,7 +51,7 @@
     }
     if (response.ok && result.admin) {
       // The dashboard verifies the server's HttpOnly session cookie.
-      location.replace('/admin');
+      location.replace('/portal/admin');
       return;
     }
     if (response.status === 503) {

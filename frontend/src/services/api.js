@@ -6,16 +6,15 @@ async function parseResponse(response) {
   const contentType = response.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await response.json() : null;
   if (!response.ok) {
+    if (response.status === 401 && response.url.includes('/api/admin/') && !response.url.endsWith('/login')) {
+      window.dispatchEvent(new Event('admin-session-expired'));
+    }
     const error = new Error(data?.error || `Request failed with status ${response.status}`);
     error.status = response.status;
     error.errors = data?.errors || null;
     throw error;
   }
   return data;
-}
-
-function getAuthHeaders(token) {
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 // Public API
@@ -85,54 +84,66 @@ export async function fetchAdminSession(signal) {
   return parseResponse(res);
 }
 
-export async function fetchAdminOverview(token) {
-  const res = await fetch(`${API_BASE}/admin/overview`, {
+export async function adminLogout(csrfToken) {
+  const res = await fetch(`${API_BASE}/admin/logout`, {
+    method: 'POST',
     credentials: 'include',
-    headers: getAuthHeaders(token),
+    headers: { 'X-CSRF-Token': csrfToken },
+  });
+  if (res.status === 401) return; // Already expired or signed out in another tab.
+  return parseResponse(res);
+}
+
+export async function fetchAdminOverview(signal) {
+  const res = await fetch(`${API_BASE}/admin/dashboard`, {
+    credentials: 'include', signal,
   });
   return parseResponse(res);
 }
 
-export async function fetchAdminApplications(token, params = {}) {
+export async function fetchAdminApplications(params = {}, signal) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '' && value !== 'All') {
+    if (value !== undefined && value !== null && value !== '' && !(key === 'status' && value === 'All')) {
       searchParams.set(key, String(value));
     }
   });
   const qs = searchParams.toString();
   const res = await fetch(`${API_BASE}/admin/applications${qs ? `?${qs}` : ''}`, {
-    credentials: 'include',
-    headers: getAuthHeaders(token),
+    credentials: 'include', signal,
   });
   return parseResponse(res);
 }
 
-export async function updateApplicationStatus(token, id, status, notes) {
+export async function fetchAdminApplication(id, signal) {
+  const res = await fetch(`${API_BASE}/admin/applications/${encodeURIComponent(id)}`, {
+    credentials: 'include', signal,
+  });
+  return parseResponse(res);
+}
+
+export async function updateApplicationStatus(csrfToken, id, status, notes) {
   const res = await fetch(`${API_BASE}/admin/applications/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeaders(token),
+      'X-CSRF-Token': csrfToken,
     },
     body: JSON.stringify({ status, notes }),
   });
   return parseResponse(res);
 }
 
-export async function downloadApplicationCv(token, applicationOrId, fallbackName = 'Candidate_CV.pdf') {
+export async function downloadApplicationCv(applicationOrId, fallbackName = 'Candidate_CV.pdf') {
   const id = typeof applicationOrId === 'object' && applicationOrId !== null
     ? applicationOrId.id
     : applicationOrId;
 
   const res = await fetch(`${API_BASE}/admin/applications/${encodeURIComponent(id)}/cv`, {
     credentials: 'include',
-    headers: getAuthHeaders(token),
   });
-  if (!res.ok) {
-    throw new Error('Failed to download candidate CV.');
-  }
+  if (!res.ok) return parseResponse(res);
   const blob = await res.blob();
   const disposition = res.headers.get('content-disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
@@ -148,14 +159,11 @@ export async function downloadApplicationCv(token, applicationOrId, fallbackName
   window.URL.revokeObjectURL(url);
 }
 
-export async function downloadApplicantsCsvReport(token) {
+export async function downloadApplicantsCsvReport() {
   const res = await fetch(`${API_BASE}/admin/applicants/export`, {
     credentials: 'include',
-    headers: getAuthHeaders(token),
   });
-  if (!res.ok) {
-    throw new Error('Failed to export applicants report.');
-  }
+  if (!res.ok) return parseResponse(res);
   const blob = await res.blob();
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -167,45 +175,44 @@ export async function downloadApplicantsCsvReport(token) {
   window.URL.revokeObjectURL(url);
 }
 
-export async function fetchAdminJobs(token) {
+export async function fetchAdminJobs() {
   const res = await fetch(`${API_BASE}/admin/jobs`, {
     credentials: 'include',
-    headers: getAuthHeaders(token),
   });
   return parseResponse(res);
 }
 
-export async function createAdminJob(token, payload) {
+export async function createAdminJob(csrfToken, payload) {
   const res = await fetch(`${API_BASE}/admin/jobs`, {
     method: 'POST',
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeaders(token),
+      'X-CSRF-Token': csrfToken,
     },
     body: JSON.stringify(payload),
   });
   return parseResponse(res);
 }
 
-export async function updateAdminJob(token, id, payload) {
+export async function updateAdminJob(csrfToken, id, payload) {
   const res = await fetch(`${API_BASE}/admin/jobs/${encodeURIComponent(id)}`, {
     method: 'PUT',
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeaders(token),
+      'X-CSRF-Token': csrfToken,
     },
     body: JSON.stringify(payload),
   });
   return parseResponse(res);
 }
 
-export async function deleteAdminJob(token, id) {
+export async function deleteAdminJob(csrfToken, id) {
   const res = await fetch(`${API_BASE}/admin/jobs/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     credentials: 'include',
-    headers: getAuthHeaders(token),
+    headers: { 'X-CSRF-Token': csrfToken },
   });
   return parseResponse(res);
 }
