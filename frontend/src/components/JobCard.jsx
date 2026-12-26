@@ -1,45 +1,99 @@
-import { ArrowRight, BriefcaseBusiness, Building2, Clock, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, CheckCircle2, FileText, MapPin, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { splitSalaryDetails } from '../utils/salaryDisplay';
 
-function formatPosted(iso) {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return null;
-  const days = Math.max(0, Math.floor((Date.now() - time) / 86400000));
-  if (days === 0) return 'Posted today';
-  if (days === 1) return 'Posted yesterday';
-  if (days < 7) return `Posted ${days} days ago`;
-  return 'Posted ' + new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+export default function JobCard({ job, index = 0 }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const imageSrc = !imgFailed ? (job.imageUrl || job.image_url || '') : '';
+  const salaryInfo = splitSalaryDetails(job.salary);
 
-export default function JobCard({ job }) {
-  const posted = formatPosted(job.postedAt);
   return (
-    <article className="vacancy-card">
-      <div className="vacancy-brand">
-        <span><Building2 size={21} /></span>
-        <strong>{job.company}</strong>
+    <article
+      className="vacancy-card vacancy-reveal"
+      style={{ transitionDelay: `${(index % 3) * 100}ms` }}
+    >
+      <div className="vacancy-media">
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={`${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`}
+            loading="lazy"
+            decoding="async"
+            width={900}
+            height={900}
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div className="vacancy-media-fallback">
+            <BriefcaseBusiness size={34} aria-hidden="true" />
+            <span>{job.title}</span>
+          </div>
+        )}
       </div>
-      {(job.category || job.featured || job.urgent) && (
-        <div className="vacancy-labels">
-          {job.featured && <span className="is-featured"><Sparkles size={13} /> Featured</span>}
-          {job.urgent && <span className="is-urgent">Urgent</span>}
-          {job.category && <span>{job.category}</span>}
+
+      <div className="vacancy-card-body">
+        {(job.category || job.featured || job.urgent) && (
+          <div className="vacancy-labels">
+            {job.category && <span className="vacancy-sector-tag">{job.category}</span>}
+            {job.featured && <span className="is-featured"><Sparkles size={12} /> Featured</span>}
+            {job.urgent && <span className="is-urgent">Urgent</span>}
+          </div>
+        )}
+
+        <h3>
+          <Link to={`/jobs/${job.id}`}>{job.title}</Link>
+        </h3>
+        {job.company && <p className="vacancy-company">{job.company}</p>}
+
+        {salaryInfo.base && (
+          <div className="vacancy-salary-box">
+            <strong>{salaryInfo.base}</strong>
+            <span>Monthly basic salary</span>
+            {salaryInfo.benefit && (
+              <span className="vacancy-benefit-note">Additional benefit: {salaryInfo.benefit}</span>
+            )}
+          </div>
+        )}
+
+        <div className="vacancy-meta-list">
+          {job.location && (
+            <p><MapPin size={15} aria-hidden="true" /> <span>{job.location}</span></p>
+          )}
+          {(job.type || job.workMode) && (
+            <p><BriefcaseBusiness size={15} aria-hidden="true" /> <span>{[job.type, job.workMode].filter(Boolean).join(' · ')}</span></p>
+          )}
         </div>
-      )}
-      <h3><Link to={`/jobs/${job.id}`}>{job.title}</Link></h3>
-      {job.location && <p><MapPin /> {job.location}</p>}
-      {(job.type || job.workMode) && <p><BriefcaseBusiness /> {[job.type, job.workMode].filter(Boolean).join(' · ')}</p>}
-      {posted && <p><Clock /> <time dateTime={job.postedAt}>{posted}</time></p>}
-      {job.summary && <div className="mt-3 text-sm text-ink-muted">{job.summary}</div>}
-      {job.skills?.length > 0 && (
-        <div className="vacancy-labels">
-          {job.skills.slice(0, 4).map((skill) => <span key={skill}>{skill}</span>)}
+
+        {Array.isArray(job.responsibilities) && job.responsibilities.length > 0 && (
+          <ul className="vacancy-highlights">
+            {job.responsibilities.slice(0, 2).map((item) => (
+              <li key={item}>
+                <CheckCircle2 size={14} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="vacancy-links">
+          <Link
+            className="vacancy-btn-details"
+            to={`/jobs/${job.id}`}
+            aria-label={`View job details for ${job.title}`}
+          >
+            <FileText size={15} aria-hidden="true" />
+            <span>View Job Details</span>
+          </Link>
+          <Link
+            className="bank-button gold-button vacancy-btn-apply"
+            to={`/apply/${job.id}`}
+            aria-label={`Apply now for ${job.title}`}
+          >
+            <span>Apply Now</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
-      )}
-      {job.salary && <strong className="mt-3">{job.salary}</strong>}
-      <div className="vacancy-links">
-        <Link to={`/jobs/${job.id}`} aria-label={`View details for ${job.title}`}>View Details</Link>
-        <Link className="bank-button gold-button" to={`/apply/${job.id}`} aria-label={`Apply for ${job.title}`}>Apply <ArrowRight /></Link>
       </div>
     </article>
   );

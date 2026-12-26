@@ -59,6 +59,7 @@
       <symbol id="cap" viewBox="0 0 24 24"><path d="M2 9 12 4l10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v7"/></symbol>
       <symbol id="truck" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M3 18H2V5h12v13H9m5-10h5l3 5v5h-1M14 18h1"/></symbol>
       <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+      <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
       <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
     </defs>
   </svg>
@@ -69,16 +70,16 @@
     <section class="hero" id="home" aria-labelledby="headline" tabindex="-1">
       <div class="stage">
         <div class="frame introduction">
-          <p class="tagline rim"><svg class="icon stars" aria-hidden="true"><use href="#stars"/></svg> <span>JB TALENT • Connecting Talent. Building Futures.</span></p>
+          <p class="tagline rim"><svg class="icon stars" aria-hidden="true"><use href="#stars"/></svg> <span>JB TALENT HUB • Connecting Talent. Building Futures.</span></p>
           <h1 id="headline">
             <span>Discover</span>
             <span><em>Opportunities.</em></span>
             <span>Build Your <em>Future.</em></span>
           </h1>
           <p class="subtitle">
-            <span>International Executive &amp; Specialist Recruitment</span>
-            <span>connecting qualified professionals with verified</span>
-            <span>career opportunities. <strong>Powered by JB GROUP.</strong></span>
+            <span>Professional Recruitment &amp; Career Development —</span>
+            <span>connecting talented individuals with meaningful career opportunities, supporting</span>
+            <span>professional development and helping businesses build exceptional teams. <strong>Powered by JB GROUP.</strong></span>
           </p>
         </div>
         <div class="scene">
@@ -106,14 +107,14 @@
       </ul>
 
       <div class="frame purpose">
-        <article class="vision rim">
-          <svg class="icon target" aria-hidden="true"><use href="#target"/></svg>
+        <article class="vision rim purpose-reveal">
+          <span class="medal rim"><svg class="icon target" aria-hidden="true"><use href="#target"/></svg></span>
           <div>
             <h2>Our Vision</h2>
             <p>To connect talented individuals with the right opportunities and build a skilled workforce that drives success for businesses and communities.</p>
           </div>
         </article>
-        <article class="values rim">
+        <article class="values rim purpose-reveal">
           <span class="medal rim"><svg class="icon star" aria-hidden="true"><use href="#star"/></svg></span>
           <div>
             <h2>Our Values</h2>
@@ -130,9 +131,9 @@
 
       <footer class="contact" id="contact">
         <address class="frame">
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=71+Thiruganasampanthar+Street+Trincomalee+Sri+Lanka" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=71+Thirugnanasampanthar+Street+Trincomalee+Sri+Lanka" target="_blank" rel="noopener noreferrer">
             <span class="medal rim"><svg class="icon pin" aria-hidden="true"><use href="#pin"/></svg></span>
-            <span><strong>JB Group Headquarters</strong>First Floor, No. 71, Thiruganasampanthar Street, Trincomalee, Sri Lanka.</span>
+            <span><strong>Headquarters — A Division of JB GROUP (PVT) LTD</strong>First Floor, No. 71, Thirugnanasampanthar Street, Trincomalee, Sri Lanka.</span>
           </a>
           <a data-whatsapp href="https://wa.me/447847431970" target="_blank" rel="noopener noreferrer">
             <span class="medal rim"><svg class="icon whatsapp" aria-hidden="true"><use href="#whatsapp"/></svg></span>
@@ -167,13 +168,28 @@
     <!-- Additional recruitment sections share one client-side catalogue. -->
     <section id="jobs" class="container section" aria-labelledby="jobs-heading" tabindex="-1">
       <div class="section-top">
-        <div><p class="overline">Current opportunities</p><h2 id="jobs-heading">Explore Vacancies</h2></div>
+        <div>
+          <p class="overline">Current opportunities</p>
+          <h2 id="jobs-heading">Explore Vacancies</h2>
+          <p class="jobs-subcopy">Monthly basic salaries shown below. Review role details or apply directly with your target vacancy preselected.</p>
+        </div>
         <button class="button rim" id="clear" hidden>Clear filters</button>
       </div>
+      <div class="vacancy-toolbar" aria-label="Filter vacancies">
+        <div class="vacancy-filter-row">
+          <label class="vacancy-filter-search">
+            <svg class="icon search" aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="jobs-filter-q" placeholder="Filter by role, skill, salary or location..." aria-label="Filter vacancies by keyword">
+          </label>
+          <button type="button" class="button rim" id="jobs-filter-reset" hidden>Reset</button>
+        </div>
+        <div class="vacancy-category-pills" id="vacancy-category-pills" role="group" aria-label="Filter by category"></div>
+      </div>
       <p id="job-count" role="status"></p>
-      <div class="grid" id="results"></div>
+      <div class="grid vacancy-cards-grid" id="results"></div>
       <noscript>Enable JavaScript to view vacancies and open the application form.</noscript>
     </section>
+    <dialog id="job-detail-dialog" class="job-detail-dialog" aria-labelledby="job-detail-title"></dialog>
     <section id="categories" class="container section" aria-labelledby="category-heading" tabindex="-1">
       <h2 id="category-heading">Job Categories</h2>
       <div class="grid" id="sectors"></div>
@@ -184,17 +200,52 @@
     </div>
     <section id="apply" class="jb-application" aria-label="Application" tabindex="-1"></section>
     <footer class="site-tools">
-        <a class="button rim" href="#home">Back to top</a>
-        <a href="admin/login.html" class="button rim admin">Admin</a>
-        <label class="languages rim">
-          <svg class="icon globe" aria-hidden="true"><use href="#globe"/></svg>
-          <select id="language" aria-label="Language">
-            <option value="en" lang="en">EN</option>
-            <option value="si" lang="si">සිං</option>
-            <option value="ta" lang="ta">தமிழ்</option>
-          </select>
-          <svg class="icon chevron" aria-hidden="true"><use href="#chevron"/></svg>
-        </label>
+        <div class="site-footer-brand">
+          <strong>JB TALENT HUB</strong>
+          <span>A Division of JB GROUP (PVT) LTD • Connecting Talent. Building Futures.</span>
+        </div>
+        <nav class="site-footer-links" aria-label="Footer quick links">
+          <a href="#home">Home</a>
+          <a href="#jobs">Jobs</a>
+          <a href="#sectors">Categories</a>
+          <a href="#benefits">Why JB TALENT HUB</a>
+          <a href="#steps">Recruitment Process</a>
+          <a href="#apply">Apply</a>
+          <button type="button" class="footer-link-btn" id="open-privacy-policy">Privacy Policy</button>
+        </nav>
+        <div class="site-footer-controls">
+          <a class="button rim" href="#home">Back to top</a>
+          <a href="admin/login.html" class="button rim admin">Admin</a>
+          <label class="languages rim">
+            <svg class="icon globe" aria-hidden="true"><use href="#globe"/></svg>
+            <select id="language" aria-label="Language">
+              <option value="en" lang="en">EN</option>
+              <option value="si" lang="si">සිං</option>
+              <option value="ta" lang="ta">தமிழ்</option>
+            </select>
+            <svg class="icon chevron" aria-hidden="true"><use href="#chevron"/></svg>
+          </label>
+        </div>
+        <dialog class="job-detail-dialog privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-dialog-title">
+          <div class="job-detail-shell">
+            <div class="job-detail-head">
+              <div>
+                <p class="overline">JB TALENT HUB • Candidate Privacy Notice</p>
+                <h3 id="privacy-dialog-title">Privacy Policy &amp; Data Handling</h3>
+              </div>
+              <button type="button" class="job-detail-close" data-close-privacy aria-label="Close privacy policy"><svg class="icon close" aria-hidden="true"><use href="#close"/></svg></button>
+            </div>
+            <div class="job-detail-body privacy-dialog-body">
+              <p><strong>Controller:</strong> JB TALENT HUB (A Division of JB GROUP (PVT) LTD), First Floor, No. 71, Thirugnanasampanthar Street, Trincomalee, Sri Lanka.</p>
+              <p><strong>What We Collect:</strong> Application contact details, educational qualifications, work experience, skills, availability, cover letter, and uploaded CV documents submitted voluntarily through this portal.</p>
+              <p><strong>How Your Data Is Protected:</strong> Uploaded CVs and personal records are restricted to authorised JB TALENT HUB recruitment administrators and are never published publicly or sold to third parties.</p>
+              <p><strong>Inquiries &amp; Removal Requests:</strong> To update or request deletion of your candidate application record, contact <a href="mailto:Jbtalentglobal@gmail.com">Jbtalentglobal@gmail.com</a> or WhatsApp <a href="tel:+447847431970">+44 7847 431970</a>.</p>
+            </div>
+            <div class="job-detail-foot">
+              <button type="button" class="button gold" data-close-privacy>Close</button>
+            </div>
+          </div>
+        </dialog>
       </footer>
   </main>
 

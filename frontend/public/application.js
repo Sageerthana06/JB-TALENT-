@@ -6,6 +6,7 @@
 
   const markup = `
     <div class="jb-width">
+      <div class="selected-vacancy-banner" aria-live="polite"></div>
       <ol class="progress-steps jb-paper" aria-label="Application progress"></ol>
       <div class="application-layout">
         <form id="apply-form" class="jb-paper" novalidate>
@@ -19,8 +20,8 @@
           <div class="draft-tools"><p class="draft-status"></p><button type="button" class="reset-draft">Clear draft</button></div>
         </form>
         <aside aria-label="Application information">
-          <div class="jb-paper matching"><span>General Talent Network</span><h3>Proactive Executive Matching</h3><p>Your dossier is indexed into JB TALENT’s confidential talent pool for upcoming mandates matching your leadership profile.</p></div>
-          <div class="assurance"><h3>${icon('shield')} CANDIDATE ASSURANCE</h3><ul><li>100% confidential evaluation by JB TALENT recruitment consultants.</li><li>CVs are never shared with third parties without your consent.</li><li>Typical response time: 3-5 business days.</li></ul></div>
+          <div class="jb-paper matching"><span>General Talent Pool</span><h3>Can't Find Your Preferred Job?</h3><p>Register your profile with JB TALENT HUB for future career opportunities matching your qualifications, skills and interests.</p><button type="button" class="jb-btn primary join-talent-pool">Join Our Talent Pool</button></div>
+          <div class="assurance"><h3>${icon('shield')} CANDIDATE ASSURANCE</h3><ul><li>Submitted personal details and CV files are reviewed strictly for recruitment and hiring evaluation.</li><li>Access to candidate records is restricted to authorized JB TALENT HUB administrators.</li><li>Shortlisted applicants are contacted directly using the phone, WhatsApp, or email details provided.</li></ul></div>
         </aside>
       </div>
       <div class="jb-paper receipt" tabindex="-1" role="status" hidden>
@@ -84,11 +85,35 @@
 
     const general = { id: '', title: 'General Talent Pool (Any Suitable Role)' };
     const unavailable = 'This vacancy is no longer available. Choose another vacancy or enter a general position.';
+    const vacancyBanner = $('.selected-vacancy-banner');
+
+    function updateSelectedBanner(job = null) {
+      if (!vacancyBanner) return;
+      vacancyBanner.replaceChildren();
+      const matched = job?.id ? jobs.find((item) => item.id === job.id) : (position.dataset.jobId ? jobs.find((item) => item.id === position.dataset.jobId) : null);
+      const info = el('div', '', 'selected-vacancy-info');
+      const kicker = el('span', matched ? 'Selected Vacancy' : 'Application Target', 'selected-vacancy-kicker');
+      const activeTitle = matched?.title || position.value.trim() || general.title;
+      const titleNode = el('strong', activeTitle, 'selected-vacancy-title');
+      info.append(kicker, titleNode);
+      if (matched) {
+        const meta = [matched.company, matched.location, matched.category].filter(Boolean).join(' · ');
+        if (meta) info.append(el('span', meta, 'selected-vacancy-meta'));
+      } else {
+        info.append(el('span', 'Profile considered for matching opportunities at JB TALENT HUB.', 'selected-vacancy-meta'));
+      }
+      vacancyBanner.append(info);
+      if (matched?.salary) {
+        vacancyBanner.append(el('span', `Monthly basic salary: ${matched.salary}`, 'selected-vacancy-salary'));
+      }
+    }
+
     function setPosition(job) {
       position.value = job?.title || '';
       position.dataset.jobId = job?.id || '';
       $('.submit-error').textContent = '';
       showError(position, '');
+      updateSelectedBanner(job);
     }
 
     function positionField(control) {
@@ -145,6 +170,7 @@
         control.dataset.jobId = '';
         $('.submit-error').textContent = '';
         control.value = control.value.slice(0, 80);
+        updateSelectedBanner(null);
         render();
         saveDraft();
         updateNext();
@@ -231,7 +257,7 @@
     config.experienceYears.forEach((v) => expSelect.add(new Option(v, v)));
     expGrid.append(input('jobTitle', 'Current / Last Job Title', 'text', '', true), field('experienceYears', 'Total Years of Experience', expSelect, true));
     const fresherWrap = el('div', '', 'jb-field wide');
-    fresherWrap.innerHTML = '<label class="consent"><input type="checkbox" name="fresher" id="jb-fresher"><span>I am a fresher</span></label>';
+    fresherWrap.innerHTML = '<label class="consent"><input type="checkbox" name="fresher" id="jb-fresher"><span>I have no previous work experience (Fresher)</span></label>';
     expGrid.append(fresherWrap);
     experience.append(expGrid);
 
@@ -245,8 +271,16 @@
           <small class="field-error" id="skills-error" role="alert"></small>
           <ul class="skill-tags" aria-live="polite"></ul>
         </div>
+        <div class="jb-field wide">
+          <label for="jb-availability">Availability <span class="optional">(optional)</span></label>
+          <select id="jb-availability" name="availability">
+            <option value="">Select availability</option>
+          </select>
+        </div>
         <fieldset class="jb-field wide language-picker"><legend>Languages <span class="optional">(optional)</span></legend><div class="language-chips"></div></fieldset>
       </div>`;
+    const availabilitySelect = $('#jb-availability');
+    (config.availabilityOptions || []).forEach((opt) => availabilitySelect.add(new Option(opt, opt)));
     const skillInput = $('#jb-skills-input');
     const addSkillButton = $('.add-skill-inline');
     const skillTags = $('.skill-tags');
@@ -271,7 +305,7 @@
         <label for="cv" class="drop-zone">${icon('upload')}<strong>Drop your CV here or browse files</strong><span>PDF, DOC or DOCX, up to 5 MB</span><input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx" required aria-describedby="cv-error cv-name"></label>
         <small class="field-error" id="cv-error" role="alert"></small><div id="cv-name"></div>
       </div>
-      <div class="jb-field"><label class="consent" for="consent"><input type="checkbox" name="consent" id="consent" required aria-describedby="consent-error"><span>I agree to JB TALENT storing my details for recruitment purposes.</span></label><small class="field-error" id="consent-error" role="alert"></small></div>`;
+      <div class="jb-field"><label class="consent" for="consent"><input type="checkbox" name="consent" id="consent" required aria-describedby="consent-error"><span>I confirm that the information provided is accurate and agree to JB TALENT HUB storing and reviewing my application for recruitment purposes.</span></label><small class="field-error" id="consent-error" role="alert"></small></div>`;
 
     function restoreControls() {
       for (const control of form.querySelectorAll('[name]')) {
@@ -336,7 +370,7 @@
       control.setAttribute('aria-invalid', String(!!message));
     }
     function validateSection(index) {
-      const section = $(`[data-step="${index}"]`);
+      const section = $(`.form-part[data-step="${index}"]`);
       let first = null;
       section.querySelectorAll('input, select, textarea').forEach((control) => {
         if (control.type === 'file') return;
@@ -360,7 +394,7 @@
       return first;
     }
     function sectionValid(index) {
-      const section = $(`[data-step="${index}"]`);
+      const section = $(`.form-part[data-step="${index}"]`);
       for (const control of section.querySelectorAll('input, select, textarea')) {
         if (control.type === 'file') continue;
         if (control.name === 'jobTitle' && $('#jb-fresher').checked) continue;
@@ -461,7 +495,12 @@
       const title = $('[name="jobTitle"]');
       title.closest('.jb-field').hidden = checked;
       title.required = !checked;
-      if (checked) title.value = '';
+      if (checked) {
+        title.value = '';
+        if (!expSelect.value) expSelect.value = 'Fresher';
+      } else if (expSelect.value === 'Fresher') {
+        expSelect.value = '';
+      }
       saveDraft();
       updateNext();
     }
@@ -478,12 +517,21 @@
     function reviewCard() {
       const values = readValues();
       const positionText = $('[name="position"]').value.trim();
-      const experience = $('#jb-fresher').checked ? 'Fresher' : (values.experienceYears || '');
+      const matchedJob = position.dataset.jobId ? jobs.find((item) => item.id === position.dataset.jobId) : null;
+      const experience = $('#jb-fresher').checked ? 'Fresher (No prior experience)' : (values.experienceYears || '');
       const card = $('.review-card');
       card.replaceChildren();
       const items = [
-        ['Name', values.fullName], ['Email', values.email], ['Phone', values.phone],
-        ['Position', positionText], ['Qualification', values.qualification], ['Experience', experience],
+        ['Name', values.fullName],
+        ['Email', values.email],
+        ['Phone', values.phone],
+        ['Location', values.location],
+        ['Position', positionText],
+        ...(matchedJob?.salary ? [['Salary Range', `${matchedJob.salary} (Monthly basic)`]] : []),
+        ['Qualification', [values.qualification, values.fieldOfStudy].filter(Boolean).join(' · ')],
+        ['Experience', experience],
+        ['Skills', skills.join(', ')],
+        ...(values.availability ? [['Availability', values.availability]] : []),
       ];
       items.forEach(([label, value]) => {
         const row = el('div', '', 'summary-row');
@@ -517,6 +565,12 @@
     function goTo(index) { showStep(index); }
     stepButtons.forEach((button, index) => { button.onclick = () => { if (index < current) goTo(index); }; });
     $('.back').onclick = () => goTo(Math.max(0, current - 1));
+    $('.join-talent-pool').onclick = () => {
+      setPosition(general);
+      saveDraft();
+      showStep(0, true);
+      $('[name="fullName"]')?.focus({ preventScroll: false });
+    };
     $('.reset-draft').onclick = () => {
       if (confirm('Clear your application and remove the saved draft from this device?')) {
         clearDraft();
@@ -579,6 +633,7 @@
           payload.append('education', values.qualification || '');
           payload.append('educationHistory', [values.qualification, values.fieldOfStudy, values.institution].filter(Boolean).join(' · '));
           payload.append('languages', languages.join(', '));
+          payload.append('proficiencies', values.availability ? `Availability: ${values.availability}` : '');
           payload.append('skills', JSON.stringify(skills));
           payload.append('expectedSalary', 'Not specified');
           payload.append('coverLetter', 'Application submitted through the JB TALENT application form.');
@@ -586,7 +641,12 @@
           payload.append('resume', cv);
           const response = await fetch('/api/applications', { method: 'POST', body: payload });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw Object.assign(new Error('Submission failed.'), { status: response.status });
+          if (!response.ok) {
+            throw Object.assign(new Error(data.error || 'Submission failed. Please try again.'), {
+              status: response.status,
+              errors: data.errors || null,
+            });
+          }
           reference = data.application?.application_reference || data.application?.referenceCode;
         }
         completed = true;
@@ -602,7 +662,8 @@
           showStep(0);
           showError(position, unavailable);
         } else {
-          $('.submit-error').textContent = 'Submission failed. Please try again.';
+          const detail = error?.errors ? Object.values(error.errors).find(Boolean) : '';
+          $('.submit-error').textContent = detail || error.message || 'Submission failed. Please try again.';
         }
       } finally {
         sending = false;
@@ -624,6 +685,7 @@
 
     $('.receipt button').onclick = () => { window.location.assign('/'); };
     $('.draft-status').textContent = draft.values ? 'Draft restored. Reattach your CV before submitting.' : 'Your draft is saved on this device as you type.';
+    updateSelectedBanner();
     showStep(current, false);
     root.onpositionchange = (nextJob) => {
       if (sending) return;

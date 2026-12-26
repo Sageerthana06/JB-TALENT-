@@ -34,6 +34,37 @@ export default function JobsPage() {
         </div>
       </section>
       <section className="bank-width vacancy-list" aria-label="Search results">
+        {result.categories.length > 0 && (
+          <div className="vacancy-filter-pills" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              className="vacancy-filter-pill"
+              aria-pressed={!params.get('category')}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.delete('category');
+                setParams(next);
+              }}
+            >
+              All Roles
+            </button>
+            {result.categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className="vacancy-filter-pill"
+                aria-pressed={params.get('category') === cat}
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.set('category', cat);
+                  setParams(next);
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
         {!result.loading && !result.error && jobs.length > 0 && (
           <div className="sort-bar">
             <h2>{jobs.length} {jobs.length === 1 ? 'vacancy' : 'vacancies'}</h2>

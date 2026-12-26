@@ -60,7 +60,7 @@ BEGIN
 
   FOR required IN SELECT * FROM (VALUES
     (jobs_table, 'text', true, 'id title company location status description'),
-    (jobs_table, 'text', false, 'company_description work_mode category type experience_level salary deadline summary'),
+    (jobs_table, 'text', false, 'company_description work_mode category type experience_level salary deadline summary image_url'),
     (jobs_table, 'boolean', true, 'featured urgent'),
     (jobs_table, 'text[]', true, 'responsibilities requirements skills'),
     (jobs_table, 'timestamptz', true, 'posted_at created_at updated_at'),
@@ -80,7 +80,13 @@ BEGIN
     FOREACH col IN ARRAY string_to_array(required.columns, ' ') LOOP
       SELECT atttypid, attnotnull, attidentity, atthasdef INTO attribute
         FROM pg_attribute WHERE attrelid = required.rel AND attname = col AND NOT attisdropped;
-      IF NOT FOUND OR attribute.attnotnull <> required.mandatory THEN
+      IF NOT FOUND THEN
+        IF preflight AND required.rel = jobs_table AND col = 'image_url' THEN
+          CONTINUE;
+        END IF;
+        RAISE EXCEPTION 'Missing column or incorrect nullability on %.%', required.rel::regclass, col;
+      END IF;
+      IF attribute.attnotnull <> required.mandatory THEN
         RAISE EXCEPTION 'Missing column or incorrect nullability on %.%', required.rel::regclass, col;
       END IF;
       IF preflight AND col = 'experience_years' AND attribute.atttypid = 'integer'::regtype THEN
@@ -187,11 +193,14 @@ CREATE TABLE IF NOT EXISTS jobs (
   responsibilities TEXT[] NOT NULL DEFAULT '{}',
   requirements TEXT[] NOT NULL DEFAULT '{}',
   skills TEXT[] NOT NULL DEFAULT '{}',
+  image_url TEXT,
   posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT jobs_status_check CHECK (status IN ('Active', 'Closed', 'Draft'))
 );
+
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 CREATE TABLE IF NOT EXISTS applications (
   id TEXT PRIMARY KEY,

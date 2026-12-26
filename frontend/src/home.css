@@ -175,6 +175,18 @@
 .category-grid strong { display: block; color: white; font-size: 1.0625rem; font-weight: 600; }
 .corporate-home .vacancy-grid, .corporate-home .vacancy-message { color: var(--navy); }
 .purpose-card, .stories figure { padding: clamp(1.25rem, 2vw, 1.875rem); }
+.purpose-fade {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .52s ease, transform .52s ease;
+}
+.purpose-fade.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .purpose-fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
 .purpose-grid, .stories { display: grid; gap: 1rem; }
 .purpose-grid { margin-top: 1.25rem; }
 .purpose-card {

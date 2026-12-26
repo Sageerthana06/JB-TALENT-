@@ -31,6 +31,50 @@
 }
 .jb-application .visually-hidden { width: 1px; height: 1px; pointer-events: none; }
 .jb-paper { background: white; border: 1px solid #e3eaf4; border-radius: 1.25rem; box-shadow: var(--jb-shadow); min-width: 0; }
+.selected-vacancy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  padding: 1rem 1.35rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(125deg, #071b3a, #0e3471);
+  border: 1px solid rgba(255, 214, 90, 0.55);
+  color: white;
+  box-shadow: 0 10px 26px rgba(7, 27, 58, 0.18);
+}
+.selected-vacancy-info { min-width: 0; display: grid; gap: .2rem; }
+.selected-vacancy-kicker {
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #ffd65a;
+}
+.selected-vacancy-title { font-size: clamp(1rem, 1.45vw, 1.22rem); font-weight: 800; color: white; }
+.selected-vacancy-meta { font-size: .88rem; color: #d5e5ff; }
+.selected-vacancy-salary {
+  display: inline-flex;
+  align-items: center;
+  padding: .42rem .95rem;
+  border-radius: 999px;
+  background: rgba(255, 214, 90, 0.16);
+  border: 1px solid rgba(255, 214, 90, 0.55);
+  color: #ffe38b;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.form-part:not([hidden]) { animation: jb-step-enter .26s cubic-bezier(.22, 1, .36, 1); }
+@keyframes jb-step-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.matching .join-talent-pool { margin-top: 1.15rem; width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .form-part:not([hidden]) { animation: none; }
+}
 .jb-application .progress-steps {
   position: relative;
   display: grid;

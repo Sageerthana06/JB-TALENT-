@@ -17,6 +17,21 @@ async function parseResponse(response) {
   return data;
 }
 
+async function fetchWithRetry(url, options) {
+  try {
+    const res = await fetch(url, options);
+    if (res.status >= 502 && (!options?.method || options.method === 'GET')) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return fetch(url, options);
+    }
+    return res;
+  } catch (error) {
+    if (options?.method && options.method !== 'GET') throw error;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return fetch(url, options);
+  }
+}
+
 // Public API
 export async function fetchJobs(params = {}) {
   if (sampleMode) {
@@ -39,12 +54,12 @@ export async function fetchJobs(params = {}) {
     }
   });
   const qs = searchParams.toString();
-  const res = await fetch(`${API_BASE}/jobs${qs ? `?${qs}` : ''}`);
+  const res = await fetchWithRetry(`${API_BASE}/jobs${qs ? `?${qs}` : ''}`);
   return parseResponse(res);
 }
 
 export async function fetchCategories() {
-  const res = await fetch(`${API_BASE}/jobs/categories`);
+  const res = await fetchWithRetry(`${API_BASE}/jobs/categories`);
   return parseResponse(res);
 }
 
@@ -54,7 +69,7 @@ export async function fetchJobById(id) {
     if (!job) throw Object.assign(new Error('Unknown sample vacancy'), { status: 404 });
     return { job, relatedJobs: [] };
   }
-  const res = await fetch(`${API_BASE}/jobs/${encodeURIComponent(id)}`);
+  const res = await fetchWithRetry(`${API_BASE}/jobs/${encodeURIComponent(id)}`);
   return parseResponse(res);
 }
 

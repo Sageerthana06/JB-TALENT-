@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from '../db.js';
+import { resolveDefaultVacancyImage, sanitizeVacancyImageUrl } from '../data/vacancies.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DATA_DIR = path.resolve(__dirname, '../data');
@@ -72,11 +73,12 @@ function arrayValue(value) {
   return Array.isArray(value) ? value : [];
 }
 
-function serializeJob(row) {
+export function serializeJob(row) {
   if (!row) return null;
   const postedAt = iso(row.posted_at ?? row.postedAt);
   const createdAt = iso(row.created_at);
   const updatedAt = iso(row.updated_at);
+  const imageUrl = sanitizeVacancyImageUrl(row.image_url ?? row.imageUrl) || resolveDefaultVacancyImage(row) || '';
   const job = {
     id: row.id,
     title: row.title,
@@ -100,6 +102,8 @@ function serializeJob(row) {
     responsibilities: arrayValue(row.responsibilities),
     requirements: arrayValue(row.requirements),
     skills: arrayValue(row.skills),
+    image_url: imageUrl,
+    imageUrl,
     postedAt,
     posted_at: postedAt,
     created_at: createdAt,
@@ -219,15 +223,16 @@ export async function createJob(jobData = {}) {
     responsibilities: arrayValue(jobData.responsibilities),
     requirements: arrayValue(jobData.requirements),
     skills: arrayValue(jobData.skills),
+    image_url: sanitizeVacancyImageUrl(firstValue([jobData.image_url, jobData.imageUrl])),
   };
 
   const { rows } = await pool.query(
     `INSERT INTO jobs (
       id, title, company, company_description, location, work_mode, category, type,
       experience_level, salary, featured, urgent, status, deadline, summary, description,
-      responsibilities, requirements, skills, posted_at, created_at, updated_at
+      responsibilities, requirements, skills, image_url, posted_at, created_at, updated_at
     ) VALUES (
-      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23
     ) RETURNING *`,
     [
       id,
@@ -249,6 +254,7 @@ export async function createJob(jobData = {}) {
       payload.responsibilities,
       payload.requirements,
       payload.skills,
+      payload.image_url,
       postedAt,
       createdAt,
       updatedAt,
@@ -272,7 +278,7 @@ export async function updateJob(id, updates = {}) {
       work_mode = $6, category = $7, type = $8, experience_level = $9, salary = $10,
       featured = $11, urgent = $12, status = $13, deadline = $14, summary = $15,
       description = $16, responsibilities = $17, requirements = $18, skills = $19,
-      updated_at = $20
+      image_url = $20, updated_at = $21
     WHERE id = $1
     RETURNING *`,
     [
@@ -295,6 +301,7 @@ export async function updateJob(id, updates = {}) {
       arrayValue(aliasValue(updates, 'responsibilities', null, existing.responsibilities)),
       arrayValue(aliasValue(updates, 'requirements', null, existing.requirements)),
       arrayValue(aliasValue(updates, 'skills', null, existing.skills)),
+      sanitizeVacancyImageUrl(aliasValue(updates, 'image_url', 'imageUrl', existing.image_url)),
       updatedAt,
     ],
   );

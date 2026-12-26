@@ -19,6 +19,7 @@ import JobCard from '../../components/JobCard';
 import { sampleMode } from '../../data/jobs';
 import { fetchJobById } from '../../services/api';
 import { isActiveJob } from '../../services/useVacancies';
+import { splitSalaryDetails } from '../../utils/salaryDisplay';
 
 export default function JobDetailsPage() {
   const { id } = useParams();
@@ -274,6 +275,19 @@ export default function JobDetailsPage() {
           {/* Right Sidebar */}
           <aside className="lg:col-span-4">
             <div className="sticky top-[calc(var(--bar)+1rem)] space-y-6">
+              {(job.imageUrl || job.image_url) && (
+                <div className="overflow-hidden rounded-2xl border border-gold-400/50 bg-navy-950 shadow-premium">
+                  <img
+                    src={job.imageUrl || job.image_url}
+                    alt={`${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`}
+                    loading="lazy"
+                    decoding="async"
+                    width={900}
+                    height={900}
+                    className="aspect-square w-full object-cover"
+                  />
+                </div>
+              )}
               <div className="position-snapshot rounded-2xl border border-royal-200 bg-white p-6 shadow-premium">
                 <h3 className="text-base font-extrabold text-ink">Position Snapshot</h3>
 
@@ -318,15 +332,29 @@ export default function JobDetailsPage() {
                     </div>
                   )}
 
-                  {job.salary && (
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <dt className="flex items-center gap-2 text-ink-muted">
-                        <Banknote className="h-4 w-4 text-gold-600" />
-                        Compensation
-                      </dt>
-                      <dd className="font-bold text-ink">{job.salary}</dd>
-                    </div>
-                  )}
+                  {job.salary && (() => {
+                    const salaryInfo = splitSalaryDetails(job.salary);
+                    return (
+                      <>
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                          <dt className="flex items-center gap-2 text-ink-muted">
+                            <Banknote className="h-4 w-4 text-gold-600" />
+                            Monthly Basic
+                          </dt>
+                          <dd className="text-right font-bold text-ink">{salaryInfo.base}</dd>
+                        </div>
+                        {salaryInfo.benefit && (
+                          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <dt className="flex items-center gap-2 text-ink-muted">
+                              <Sparkles className="h-4 w-4 text-gold-600" />
+                              Additional Benefit
+                            </dt>
+                            <dd className="text-right font-bold text-royal-700">{salaryInfo.benefit}</dd>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
 
                   {job.postedAt && (
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">

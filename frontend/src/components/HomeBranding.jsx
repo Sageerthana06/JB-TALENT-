@@ -2,9 +2,10 @@ import { ChevronDown, Globe, Mail, MapPin } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logo from '../assets/jb-talent-logo.jpg';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
 import { WhatsAppIcon } from './WhatsAppFloatingButton';
 
-const address = 'First Floor, No. 71, Thiruganasampanthar Street, Trincomalee, Sri Lanka';
+const address = 'First Floor, No. 71, Thirugnanasampanthar Street, Trincomalee, Sri Lanka';
 const { whatsappUrl, phone } = window.JBSite;
 const email = 'Jbtalentglobal@gmail.com';
 
@@ -57,15 +58,20 @@ export function HomeFooter() {
   const [language, setLanguage] = useState(() => {
     try { return localStorage.getItem('jb-language') || 'en'; } catch { return 'en'; }
   });
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   useEffect(() => {
     try { localStorage.setItem('jb-language', language); } catch { /* In-memory selection only. */ }
   }, [language]);
   return (
     <footer className="corporate-footer" id="contact">
+      <div className="bank-width footer-division">
+        <strong>JB TALENT HUB</strong>
+        <span>A Division of JB GROUP (PVT) LTD • Connecting Talent. Building Futures.</span>
+      </div>
       <address className="bank-width office-contacts" id="employers">
         <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">
           <span className="contact-symbol"><MapPin /></span>
-          <span><strong>JB GROUP Headquarters</strong>{address}.</span>
+          <span><strong>Headquarters</strong>{address}.</span>
         </a>
         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
           <span className="contact-symbol"><WhatsAppIcon /></span>
@@ -76,6 +82,15 @@ export function HomeFooter() {
           <span><strong>Recruitment Email</strong>{email}</span>
         </a>
       </address>
+      <nav className="bank-width footer-quick-links" aria-label="Footer quick links">
+        <Link to="/#home">Home</Link>
+        <Link to="/jobs">Explore Vacancies</Link>
+        <Link to="/#categories">Categories</Link>
+        <Link to="/#why-choose">Why JB TALENT HUB</Link>
+        <Link to="/#process">Recruitment Process</Link>
+        <Link to="/#apply">Apply Now</Link>
+        <button type="button" onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>
+      </nav>
       <div className="footer-tools">
         <Link to="/admin/login">Admin</Link>
         <LanguagePicker language={language} onChange={setLanguage} />
@@ -85,6 +100,7 @@ export function HomeFooter() {
         <strong>From Trincomalee to the World</strong>
         <span>Build <b>•</b> Lead <b>•</b> Inspire <i>|</i> Since 2021</span>
       </div>
+      <PrivacyPolicyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} titleId="portal-privacy-title" />
     </footer>
   );
 }

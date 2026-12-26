@@ -26,6 +26,7 @@ async function sendDossier({ jobId, values, skills, languages, fresher, cv }) {
     education: values.qualification,
     educationHistory: [values.qualification, values.fieldOfStudy, values.institution].filter(Boolean).join(' · '),
     languages: languages.join(', '),
+    proficiencies: values.availability ? `Availability: ${values.availability}` : '',
     skills: JSON.stringify(skills),
     expectedSalary: 'Not specified',
     coverLetter: 'Application submitted through the JB TALENT application form.',

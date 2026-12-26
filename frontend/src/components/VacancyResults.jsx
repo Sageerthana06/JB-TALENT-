@@ -1,13 +1,54 @@
 import { ArrowRight, RefreshCw, SearchX, WifiOff } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import JobCard from './JobCard';
 import jobSearchArt from '../assets/job-search.svg';
 
 export default function VacancyResults({ jobs, loading, error, retry, resetFilters }) {
+  const gridRef = useRef(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return undefined;
+    const cards = [...grid.querySelectorAll('.vacancy-reveal')];
+    if (!cards.length) return undefined;
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      cards.forEach((card) => card.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px 40px 0px' });
+
+    cards.forEach((card) => observer.observe(card));
+    const raf = requestAnimationFrame(() => {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < vh * 1.05 && rect.bottom >= 0) {
+          card.classList.add('is-visible');
+          observer.unobserve(card);
+        }
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [jobs]);
+
   if (loading) {
     return (
       <div className="vacancy-grid" role="status" aria-busy="true" aria-label="Loading vacancies">
-        {[1, 2, 3, 4].map((number) => (
+        {[1, 2, 3].map((number) => (
           <div className="vacancy-skeleton" aria-hidden="true" key={number}>
             <span /><span /><span /><span /><span />
           </div>
@@ -52,8 +93,8 @@ export default function VacancyResults({ jobs, loading, error, retry, resetFilte
   }
 
   return (
-    <div className="vacancy-grid">
-      {jobs.map((job) => <JobCard key={job.id} job={job} />)}
+    <div ref={gridRef} className="vacancy-grid">
+      {jobs.map((job, idx) => <JobCard key={job.id} job={job} index={idx} />)}
     </div>
   );
 }

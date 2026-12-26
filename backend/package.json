@@ -9,7 +9,8 @@
     "predev": "node scripts/checkPort.js",
     "dev": "node --watch index.js",
     "test": "node -e \"process.env.NODE_ENV='test'; const r=require('node:child_process').spawnSync(process.execPath,['--test','tests/api.test.js'],{stdio:'inherit',env:process.env}); process.exitCode=r.status ?? 1\"",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:vacancies": "node scripts/seedVacancies.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

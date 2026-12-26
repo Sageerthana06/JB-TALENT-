@@ -1,8 +1,38 @@
 export const whyChoose = [
-  { title: 'Employer Connections', description: 'Connecting qualified professionals with vetted employers for executive and specialist career opportunities.', icon: 'globe', color: 'blue' },
-  { title: 'Confidential Representation', description: 'Your profile and career transitions are handled with strict discretion and verified mandate sharing.', icon: 'shield', color: 'mint' },
-  { title: 'Dedicated Talent Advisors', description: 'Consultants review every submission personally to align your skills, compensation goals, and career fit.', icon: 'userCheck', color: 'lavender' },
-  { title: 'Verified Job Mandates', description: 'Listed vacancies represent active openings published and managed directly by authorized administrators.', icon: 'sparkles', color: 'cream' },
-  { title: 'Structured Guidance', description: 'Clear communication from initial dossier submission through candidate evaluation and interview stages.', icon: 'compass', color: 'sky' },
-  { title: 'Career Partnership', description: 'Supporting professionals across key leadership and specialist career milestones.', icon: 'users', color: 'light-blue' },
+  {
+    title: 'Professional Recruitment',
+    description: 'Focused hiring support connecting qualified local and regional talent with genuine employment opportunities.',
+    icon: 'globe',
+    color: 'blue',
+  },
+  {
+    title: 'Confidential Candidate Support',
+    description: 'Candidate profiles and uploaded resumes are handled carefully by authorized recruitment personnel.',
+    icon: 'shield',
+    color: 'mint',
+  },
+  {
+    title: 'Career Development',
+    description: 'Guidance tailored to align applicants with positions matching their skills, qualifications, and growth goals.',
+    icon: 'userCheck',
+    color: 'lavender',
+  },
+  {
+    title: 'Verified Opportunities',
+    description: 'Every listed vacancy represents an active opening published directly by JB TALENT HUB administrators.',
+    icon: 'sparkles',
+    color: 'cream',
+  },
+  {
+    title: 'Structured Recruitment Process',
+    description: 'Consistent screening, assessment coordination, and transparent stages from application to offer.',
+    icon: 'compass',
+    color: 'sky',
+  },
+  {
+    title: 'Long-Term Career Partnership',
+    description: 'Building dependable relationships that support professionals and growing businesses across career milestones.',
+    icon: 'users',
+    color: 'light-blue',
+  },
 ];

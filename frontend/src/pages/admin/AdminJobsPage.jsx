@@ -33,6 +33,7 @@ const EMPTY_JOB_FORM = {
   status: 'Active',
   featured: false,
   urgent: false,
+  imageUrl: '',
   summary: '',
   description: '',
   responsibilitiesText: '',
@@ -46,6 +47,7 @@ export default function AdminJobsPage() {
   const [jobs, setJobs] = useState([]);
   const [categories, setCategories] = useState([]);
   const [types, setTypes] = useState([]);
+  const [imagePresets, setImagePresets] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
@@ -68,6 +70,7 @@ export default function AdminJobsPage() {
       setJobs(res.jobs || []);
       setCategories(res.categories || []);
       setTypes(res.types || []);
+      setImagePresets(res.imagePresets || []);
     } catch (err) {
       console.error('Failed to fetch admin jobs:', err);
     } finally {
@@ -122,6 +125,7 @@ export default function AdminJobsPage() {
       status: job.status || 'Active',
       featured: Boolean(job.featured),
       urgent: Boolean(job.urgent),
+      imageUrl: job.imageUrl || job.image_url || '',
       summary: job.summary || '',
       description: job.description || '',
       responsibilitiesText: (job.responsibilities || []).join('\n'),
@@ -155,6 +159,7 @@ export default function AdminJobsPage() {
       status: form.status,
       featured: form.featured,
       urgent: form.urgent,
+      imageUrl: form.imageUrl.trim(),
       summary: form.summary.trim(),
       description: form.description.trim(),
       responsibilities: form.responsibilitiesText
@@ -294,21 +299,35 @@ export default function AdminJobsPage() {
                 {filteredJobs.map((job) => (
                   <tr key={job.id} className="transition-colors hover:bg-ice-50/70">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-ink">{job.title}</p>
-                        {job.featured && (
-                          <span
-                            title="Featured on Home Page"
-                            className="inline-flex items-center gap-1 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-royal-700"
-                          >
-                            <Sparkles className="h-2.5 w-2.5 text-sky-600" />
-                            Featured
-                          </span>
+                      <div className="flex items-center gap-3">
+                        {(job.imageUrl || job.image_url) && (
+                          <img
+                            src={job.imageUrl || job.image_url}
+                            alt=""
+                            loading="lazy"
+                            width={40}
+                            height={40}
+                            className="h-10 w-10 shrink-0 rounded-lg border border-ice-200 object-cover"
+                          />
                         )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-ink">{job.title}</p>
+                            {job.featured && (
+                              <span
+                                title="Featured on Home Page"
+                                className="inline-flex items-center gap-1 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-royal-700"
+                              >
+                                <Sparkles className="h-2.5 w-2.5 text-sky-600" />
+                                Featured
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs font-medium text-ink-muted">
+                            {[job.company, job.salary].filter(Boolean).join(' • ')}
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-xs font-medium text-ink-muted">
-                        {[job.company, job.salary].filter(Boolean).join(' • ')}
-                      </p>
                     </td>
 
                     <td className="px-6 py-4">
@@ -538,6 +557,53 @@ export default function AdminJobsPage() {
                   />
                   Mark as Urgent
                 </label>
+              </div>
+
+              <div className="grid gap-4 rounded-xl border border-ice-200 bg-ice-50/70 p-4 sm:grid-cols-[minmax(0,1fr)_5.5rem] sm:items-end">
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-ink">
+                      Vacancy Card Banner Preset (1:1 Square WebP)
+                    </label>
+                    <select
+                      value={imagePresets.some((p) => p.url === form.imageUrl) ? form.imageUrl : ''}
+                      onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                      className="input-field mt-1 text-xs"
+                    >
+                      <option value="">Auto-match by title / custom URL</option>
+                      {imagePresets.map((preset) => (
+                        <option key={preset.key} value={preset.url}>
+                          {preset.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-ink">
+                      Or Custom Image Path / HTTPS URL
+                    </label>
+                    <input
+                      type="text"
+                      value={form.imageUrl}
+                      onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                      placeholder="/images/vacancies/human-resources-officer.webp"
+                      className="input-field mt-1 text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="aspect-square w-20 overflow-hidden rounded-xl border border-ice-300 bg-navy-950 sm:w-22">
+                  {form.imageUrl ? (
+                    <img
+                      src={form.imageUrl}
+                      alt="Vacancy card preview"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center px-1 text-center text-[10px] font-semibold text-ice-200">
+                      No preview
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>

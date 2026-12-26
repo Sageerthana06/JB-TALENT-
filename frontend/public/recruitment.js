@@ -43,15 +43,15 @@
       <div class="utility">
         <div class="jb-width utility-row">
           <strong>Connecting Talent. Building Futures.</strong>
-          <span>International Executive &amp; Specialist Recruitment</span>
+          <span>Professional Recruitment &amp; Career Development</span>
           <a class="jb-email" href="mailto:Jbtalentglobal@gmail.com">Jbtalentglobal@gmail.com</a>
           <a href="tel:+${digits}">${icon('phone')} ${phone}</a>
         </div>
       </div>
       <div class="jb-width navigation">
-        <a class="brand" href="${home}#home" aria-label="JB TALENT home">
-          <img src="${logo}" alt="JB TALENT seal" width="64" height="64">
-          <span><strong><b>JB</b> TALENT</strong><small>Recruitment &amp; Talent Solutions</small></span>
+        <a class="brand" href="${home}#home" aria-label="JB TALENT HUB home">
+          <img src="${logo}" alt="JB TALENT HUB logo" width="64" height="64">
+          <span><strong><b>JB</b> TALENT HUB</strong><small>A Division of JB GROUP (PVT) LTD</small></span>
         </a>
         <button type="button" class="toggle" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu">${icon('menu')}</button>
         <nav class="links" id="home-links" aria-label="Main navigation">
@@ -61,7 +61,7 @@
         </nav>
       </div>
       <dialog id="menu-panel" aria-label="Main menu">
-        <div><strong>JB TALENT</strong><button type="button" aria-label="Close menu">${icon('close')}</button></div>
+        <div><strong>JB TALENT HUB</strong><button type="button" aria-label="Close menu">${icon('close')}</button></div>
       </dialog>`;
 
     const menu = header.querySelector('dialog');
@@ -284,13 +284,14 @@
     const cards = window.JBWhyChoose || [];
     section.className = 'why-choose jb-cards';
     section.innerHTML = `<div class="jb-width">
-      <div class="why-heading"><p class="why-label">WHY JB TALENT</p><h2 id="why-choose-title">Why Professionals Choose JB TALENT</h2><p>A confidential, structured and transparent approach to executive and specialist recruitment.</p></div>
+      <div class="why-heading"><p class="why-label">WHY JB TALENT HUB</p><h2 id="why-choose-title">Why Choose JB TALENT HUB</h2><p>Trusted recruitment support connecting capable candidates and employers through a transparent hiring journey.</p></div>
       <div id="benefits" class="why-grid"></div>
     </div>`;
     section.setAttribute('aria-labelledby', 'why-choose-title');
     const grid = section.querySelector('#benefits');
-    cards.forEach((card) => {
+    cards.forEach((card, index) => {
       const article = document.createElement('article');
+      article.style.transitionDelay = `${index * 80}ms`;
       article.innerHTML = '<div class="tile-icon" aria-hidden="true"></div><h3></h3><p></p>';
       article.querySelector('.tile-icon').className = 'tile-icon ' + card.color;
       article.querySelector('.tile-icon').innerHTML = icon(card.icon);
@@ -298,12 +299,15 @@
       article.querySelector('p').textContent = card.description;
       grid.append(article);
     });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      observeFade(grid, 'why-fade');
+    }
   }
   function renderProcess(section) {
     const steps = window.JBProcess || [];
     section.className = 'process-section jb-cards';
     section.innerHTML = `<div class="jb-width">
-      <div class="process-heading"><h2 id="process-title">4-Step Recruitment Process</h2><p>A transparent, structured pathway designed to guide candidates from initial application through final placement.</p></div>
+      <div class="process-heading"><h2 id="process-title">Recruitment Process</h2><p>A clear four-stage hiring timeline from initial application to final onboarding.</p></div>
       <ol id="steps" class="process-list"></ol>
     </div>`;
     section.setAttribute('aria-labelledby', 'process-title');
@@ -319,11 +323,12 @@
       list.append(li);
     });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      liObserver(list);
+      observeFade(list, 'process-fade');
     }
   }
-  function liObserver(list) {
+  function observeFade(list, className) {
     const cards = [...list.children];
+    if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -331,8 +336,8 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
-    cards.forEach((card) => { card.classList.add('process-fade'); observer.observe(card); });
+    }, { threshold: 0.12 });
+    cards.forEach((card) => { card.classList.add(className); observer.observe(card); });
   }
   window.JBSite = { phone, whatsappUrl, icon, mountHeader, renderCards, renderWhyChoose, renderProcess };
 })();

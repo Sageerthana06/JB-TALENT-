@@ -96,7 +96,7 @@ if (isTestMode) {
     const usesVerifiedTls = !DEFAULT_TEST_HOSTS.has(poolHostname);
     poolInstance = new pg.Pool({
       connectionString: databaseUrl,
-      connectionTimeoutMillis: 5000,
+      connectionTimeoutMillis: 12000,
       ssl: usesVerifiedTls ? { rejectUnauthorized: true } : false,
     });
   } catch (error) {
@@ -126,7 +126,7 @@ export async function assertDatabaseReady() {
   // migrations on startup or from a probe. An absent contract is also unready.
   const result = await pool.query({
     text: 'SELECT jb_assert_schema_v1() AS ready',
-    query_timeout: 3000,
+    query_timeout: 8000,
   });
   if (result.rows[0]?.ready !== true) throw new Error('Database schema is not ready.');
 }

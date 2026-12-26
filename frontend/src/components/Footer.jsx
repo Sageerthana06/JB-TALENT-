@@ -1,11 +1,13 @@
-import { LockKeyhole, Phone, Globe2 } from 'lucide-react';
+import { LockKeyhole, Phone, Globe2, Mail, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCategories } from '../services/api';
 import JobBankLogo from './JobBankLogo';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
 
 export default function Footer() {
   const [categories, setCategories] = useState([]);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -23,13 +25,15 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <Link to="/"><JobBankLogo /></Link>
-            <p className="bank-tagline">Build Your Career • Grow Together</p>
+            <p className="bank-tagline">A Division of JB GROUP (PVT) LTD</p>
+            <p className="mt-1 text-xs text-ice-200/90">Connecting Talent. Building Futures.</p>
           </div>
           <nav aria-label="Quick links">
             <h3>Quick Links</h3>
             <Link to="/">Home</Link>
-            <Link to="/#why-choose">Why JB TALENT</Link>
-            <Link to="/#process">How It Works</Link>
+            <Link to="/#why-choose">Why JB TALENT HUB</Link>
+            <Link to="/#process">Recruitment Process</Link>
+            <button type="button" className="text-left text-inherit hover:text-gold-300" onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>
             <Link to="/admin/login"><LockKeyhole size={13} /> Admin Login</Link>
           </nav>
           <nav aria-label="Job seeker links">
@@ -40,14 +44,18 @@ export default function Footer() {
             <Link to="/#candidates">Candidate Support</Link>
           </nav>
           <nav aria-label="Employer links">
-            <h3>Employers</h3>
-            <Link to="/#employers">Recruitment Services</Link>
-            <a href="tel:+447847431970">Discuss a Vacancy</a>
+            <h3>Headquarters</h3>
+            <p className="text-xs leading-relaxed text-ice-200/90">
+              <MapPin size={14} className="inline-block mr-1 text-gold-400" />
+              First Floor, No. 71, Thirugnanasampanthar Street, Trincomalee, Sri Lanka.
+            </p>
+            <a href="tel:+447847431970" className="mt-2">Discuss a Vacancy</a>
           </nav>
           <div>
             <h3>Contact Us</h3>
             <a href="tel:+447847431970"><Phone size={16} /> +44 7847 431970</a>
-            <p className="footer-region"><Globe2 size={17} /> Sri Lanka &amp; UK</p>
+            <a href="mailto:Jbtalentglobal@gmail.com"><Mail size={16} /> Jbtalentglobal@gmail.com</a>
+            <p className="footer-region"><Globe2 size={17} /> From Trincomalee to the World</p>
           </div>
         </div>
         {categories.length > 0 && (
@@ -59,10 +67,11 @@ export default function Footer() {
           </nav>
         )}
         <div className="footer-base">
-          <p>© {new Date().getFullYear()} JB TALENT. All rights reserved.</p>
-          <p>Powered by <strong>JB GROUP</strong></p>
+          <p>© {new Date().getFullYear()} JB TALENT HUB — A Division of JB GROUP (PVT) LTD. All rights reserved.</p>
+          <p>Build • Lead • Inspire | <strong>Since 2021</strong></p>
         </div>
       </div>
+      <PrivacyPolicyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} titleId="footer-privacy-title" />
     </footer>
   );
 }

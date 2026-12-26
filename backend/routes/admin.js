@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { MemoryStore, rateLimit } from 'express-rate-limit';
 import { JOB_CATEGORIES, JOB_TYPES } from '../data/seedData.js';
+import { sanitizeVacancyImageUrl, VACANCY_IMAGE_PRESETS } from '../data/vacancies.js';
 import {
   adminCookie, createAdminSession, normalizeAdminEmail, requireAdmin, revokeAdminSession,
   sessionLifetimeMs, validateServerConfig, verifyAdminToken, verifyCredentials,
@@ -354,7 +355,7 @@ router.get('/jobs', requireAdmin, async (_req, res) => {
       ...job,
       applicantCount: applicants.filter((a) => (a.job_id || a.jobId) === job.id).length,
     }));
-    res.json({ jobs, categories: JOB_CATEGORIES, types: JOB_TYPES });
+    res.json({ jobs, categories: JOB_CATEGORIES, types: JOB_TYPES, imagePresets: VACANCY_IMAGE_PRESETS });
   } catch {
     return res.status(500).json({ error: 'Unable to load jobs.' });
   }
@@ -402,6 +403,7 @@ function sanitizeJobPayload(body = {}) {
     responsibilities: toLines(body.responsibilities),
     requirements: toLines(body.requirements),
     skills: toList(body.skills),
+    imageUrl: sanitizeVacancyImageUrl(body.imageUrl ?? body.image_url),
   };
 }
 

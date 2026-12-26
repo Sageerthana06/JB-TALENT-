@@ -1,12 +1,12 @@
 export const JOB_CATEGORIES = [
+  'Human Resources',
+  'Business Development',
+  'Business Administration',
+  'Office Support',
+  'Fashion & Tailoring',
   'Information Technology',
-  'Finance & Banking',
-  'Engineering & Construction',
-  'Healthcare & Life Sciences',
-  'Executive & Management',
-  'Supply Chain & Logistics',
-  'Sales & Marketing',
-  'Hospitality & Aviation',
+  'Management & Leadership',
+  'Marketing & Sales',
 ];
 
 export const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Remote', 'Executive'];

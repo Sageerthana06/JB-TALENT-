@@ -24,6 +24,94 @@
   background: #010b20;
   border-top: 1px solid #ffc74959;
 }
+.footer-division {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem .85rem;
+  padding-top: 1.75rem;
+  text-align: center;
+}
+.footer-division strong { color: var(--warm); font-weight: 700; letter-spacing: .04em; }
+.footer-division span { color: #cfddfa; font-size: .92rem; }
+.footer-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem 1.15rem;
+  padding-bottom: .5rem;
+}
+.footer-quick-links a,
+.footer-quick-links button {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: #dce7f8;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.footer-quick-links a:hover,
+.footer-quick-links button:hover { color: var(--warm); }
+.portal-privacy-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(1, 7, 22, 0.78);
+  backdrop-filter: blur(6px);
+}
+.portal-privacy-modal {
+  width: min(100%, 40rem);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 214, 90, 0.55);
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, #09204d, #030e26 80%);
+  color: white;
+  overflow: hidden;
+  box-shadow: 0 28px 65px rgba(0, 5, 20, 0.85);
+}
+.portal-privacy-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(143, 170, 222, 0.24);
+  background: rgba(3, 12, 34, 0.8);
+}
+.portal-privacy-head p { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+.portal-privacy-head h2 { font-size: 1.25rem; color: white; margin-top: .2rem; }
+.portal-privacy-head button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 214, 90, 0.45);
+  color: var(--warm);
+  font-size: 1.2rem;
+}
+.portal-privacy-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: grid;
+  gap: .85rem;
+  font-size: .92rem;
+  line-height: 1.65;
+  color: #dce7fc;
+}
+.portal-privacy-body a { color: var(--warm); text-decoration: underline; }
+.portal-privacy-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: .9rem 1.25rem;
+  border-top: 1px solid rgba(143, 170, 222, 0.24);
+  background: rgba(3, 12, 34, 0.9);
+}
 .office-contacts {
   display: grid;
   padding-block: 2rem;
