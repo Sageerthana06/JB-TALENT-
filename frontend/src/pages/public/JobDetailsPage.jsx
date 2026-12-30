@@ -282,9 +282,7 @@ export default function JobDetailsPage() {
                     alt={`${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`}
                     loading="lazy"
                     decoding="async"
-                    width={900}
-                    height={900}
-                    className="aspect-square w-full object-cover"
+                    className="h-auto w-full object-contain"
                   />
                 </div>
               )}

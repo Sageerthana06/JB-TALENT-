@@ -2,11 +2,13 @@ import { ArrowRight, BriefcaseBusiness, CheckCircle2, FileText, MapPin, Sparkles
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { splitSalaryDetails } from '../utils/salaryDisplay';
+import { DEFAULT_VACANCY_PLACEHOLDER, resolveVacancyCardImage } from '../utils/vacancyMedia';
 
 export default function JobCard({ job, index = 0 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const imageSrc = !imgFailed ? (job.imageUrl || job.image_url || '') : '';
+  const [fallbackActive, setFallbackActive] = useState(false);
+  const imageSrc = fallbackActive ? DEFAULT_VACANCY_PLACEHOLDER : resolveVacancyCardImage(job);
   const salaryInfo = splitSalaryDetails(job.salary);
+  const companyName = job.company || 'JB TALENT HUB';
 
   return (
     <article
@@ -14,22 +16,17 @@ export default function JobCard({ job, index = 0 }) {
       style={{ transitionDelay: `${(index % 3) * 100}ms` }}
     >
       <div className="vacancy-media">
-        {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt={`${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`}
-            loading="lazy"
-            decoding="async"
-            width={900}
-            height={900}
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <div className="vacancy-media-fallback">
-            <BriefcaseBusiness size={34} aria-hidden="true" />
-            <span>{job.title}</span>
-          </div>
-        )}
+        <img
+          src={imageSrc}
+          alt={`${job.title} recruitment banner at ${companyName}`}
+          loading="lazy"
+          decoding="async"
+          width={900}
+          height={900}
+          onError={() => {
+            if (!fallbackActive) setFallbackActive(true);
+          }}
+        />
       </div>
 
       <div className="vacancy-card-body">
@@ -44,7 +41,7 @@ export default function JobCard({ job, index = 0 }) {
         <h3>
           <Link to={`/jobs/${job.id}`}>{job.title}</Link>
         </h3>
-        {job.company && <p className="vacancy-company">{job.company}</p>}
+        <p className="vacancy-company">{companyName}</p>
 
         {salaryInfo.base && (
           <div className="vacancy-salary-box">
@@ -54,6 +51,10 @@ export default function JobCard({ job, index = 0 }) {
               <span className="vacancy-benefit-note">Additional benefit: {salaryInfo.benefit}</span>
             )}
           </div>
+        )}
+
+        {job.summary && (
+          <p className="vacancy-summary">{job.summary}</p>
         )}
 
         <div className="vacancy-meta-list">
@@ -67,7 +68,7 @@ export default function JobCard({ job, index = 0 }) {
 
         {Array.isArray(job.responsibilities) && job.responsibilities.length > 0 && (
           <ul className="vacancy-highlights">
-            {job.responsibilities.slice(0, 2).map((item) => (
+            {job.responsibilities.map((item) => (
               <li key={item}>
                 <CheckCircle2 size={14} aria-hidden="true" />
                 <span>{item}</span>

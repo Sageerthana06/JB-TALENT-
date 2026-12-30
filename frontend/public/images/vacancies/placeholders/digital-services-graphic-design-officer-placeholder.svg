@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#112b68"/>
+      <stop offset="0.58" stop-color="#07193f"/>
+      <stop offset="1" stop-color="#030c22"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="360" y1="220" x2="840" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe084"/>
+      <stop offset="0.55" stop-color="#f5b82e"/>
+      <stop offset="1" stop-color="#c98515"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.44" r="0.46">
+      <stop offset="0" stop-color="#a855f7" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+  <path d="M0 740 C290 658 590 820 900 712 C1040 666 1135 676 1200 704 L1200 900 L0 900 Z" fill="#0d2658" opacity="0.65"/>
+  <path d="M0 785 C330 712 620 838 945 750 C1065 718 1140 726 1200 745" stroke="url(#gold)" stroke-width="4" stroke-opacity="0.55"/>
+  <rect x="404" y="258" width="392" height="270" rx="26" fill="#06173a" fill-opacity="0.9" stroke="url(#gold)" stroke-width="3.5"/>
+  <path d="M530 568 L670 568" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M600 528 L600 568" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <rect x="444" y="298" width="176" height="190" rx="16" fill="#0b2459" stroke="#7dd3fc" stroke-width="3"/>
+  <path d="M466 446 L516 392 L554 426 L598 370 L598 468 L466 468 Z" fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="508" cy="346" r="18" fill="url(#gold)"/>
+  <path d="M658 462 L736 336 L758 350 L680 476 L646 490 Z" fill="#0b2459" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="716" cy="316" r="24" stroke="#c084fc" stroke-width="4"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0e2a63"/>
+      <stop offset="0.58" stop-color="#07193f"/>
+      <stop offset="1" stop-color="#030c22"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="360" y1="220" x2="840" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe084"/>
+      <stop offset="0.5" stop-color="#f5b82e"/>
+      <stop offset="1" stop-color="#c98515"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.46" r="0.45">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+  <path d="M0 740 C280 650 560 830 880 715 C1030 662 1130 675 1200 700 L1200 900 L0 900 Z" fill="#0d2658" opacity="0.65"/>
+  <path d="M0 785 C320 710 620 845 940 752 C1060 716 1140 725 1200 745" stroke="url(#gold)" stroke-width="4" stroke-opacity="0.55"/>
+  <circle cx="600" cy="430" r="210" stroke="url(#gold)" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 12"/>
+  <circle cx="600" cy="430" r="154" fill="#06173a" fill-opacity="0.88" stroke="url(#gold)" stroke-width="3"/>
+  <circle cx="600" cy="378" r="36" stroke="url(#gold)" stroke-width="6"/>
+  <path d="M530 500 C530 456 560 434 600 434 C640 434 670 456 670 500" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="496" cy="404" r="24" stroke="#7dd3fc" stroke-width="4.5"/>
+  <path d="M446 492 C448 462 468 446 496 446" stroke="#7dd3fc" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="704" cy="404" r="24" stroke="#7dd3fc" stroke-width="4.5"/>
+  <path d="M754 492 C752 462 732 446 704 446" stroke="#7dd3fc" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -60,11 +60,23 @@
     return svg;
   }
 
+  const DEFAULT_POSTERS = [
+    [/human\s+resources|\bhr\b/i, 'images/vacancies/human-resources-officer.webp'],
+    [/business\s+development/i, 'images/vacancies/business-development-officer.webp'],
+    [/business\s+admin/i, 'images/vacancies/business-administrative-officer.webp'],
+    [/office\s+assistant/i, 'images/vacancies/office-assistant.webp'],
+    [/tailoring\s+teacher/i, 'images/vacancies/tailoring-teacher.webp'],
+    [/tailor|bella\s+design/i, 'images/vacancies/tailors-bella-design.webp'],
+    [/digital\s+services|graphic\s+design/i, 'images/vacancies/digital-services-graphic-design-officer.webp'],
+  ];
+  const GENERAL_PLACEHOLDER = 'images/vacancies/placeholders/general-vacancy-placeholder.svg';
+
   function safeImageSrc(job) {
     const raw = String(job?.imageUrl || job?.image_url || '').trim();
-    if (!raw) return '';
-    if (raw.startsWith('/images/')) return raw.slice(1);
-    return raw;
+    if (raw) return raw.startsWith('/images/') ? raw.slice(1) : raw;
+    const title = String(job?.title || '');
+    const matched = DEFAULT_POSTERS.find(([pattern]) => pattern.test(title));
+    return matched ? matched[1] : GENERAL_PLACEHOLDER;
   }
 
   function createMediaFallback(job) {
@@ -76,21 +88,21 @@
   function createCardMedia(job) {
     const media = element('div', 'job-media');
     const src = safeImageSrc(job);
-    if (src) {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = `${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.width = 900;
-      img.height = 900;
-      img.addEventListener('error', () => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${job.title} recruitment banner at ${job.company || 'JB TALENT HUB'}`;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 900;
+    img.height = 900;
+    img.addEventListener('error', () => {
+      if (img.getAttribute('src') !== GENERAL_PLACEHOLDER) {
+        img.src = GENERAL_PLACEHOLDER;
+      } else {
         media.replaceChildren(createMediaFallback(job));
-      }, { once: true });
-      media.append(img);
-    } else {
-      media.append(createMediaFallback(job));
-    }
+      }
+    });
+    media.append(img);
     return media;
   }
 
@@ -158,10 +170,14 @@
     if (tags.children.length) body.append(tags);
 
     body.append(element('h3', '', job.title));
-    if (job.company) body.append(element('p', 'job-company', job.company));
+    body.append(element('p', 'job-company', job.company || 'JB TALENT HUB'));
 
     if (job.salary) {
       body.append(buildSalaryCard(job.salary));
+    }
+
+    if (job.summary) {
+      body.append(element('p', 'job-summary', job.summary));
     }
 
     const details = element('ul', 'job-meta');
@@ -177,7 +193,7 @@
 
     if (Array.isArray(job.responsibilities) && job.responsibilities.length) {
       const highlights = element('ul', 'job-bullets');
-      job.responsibilities.slice(0, 2).forEach((item) => {
+      job.responsibilities.forEach((item) => {
         const li = element('li');
         li.append(icon('check'), element('span', '', item));
         highlights.append(li);
@@ -234,16 +250,12 @@
     const top = element('div', 'job-detail-top');
     const mediaWrap = element('div', 'job-detail-media');
     const src = safeImageSrc(job);
-    if (src) {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = `${job.title} recruitment banner`;
-      img.width = 900;
-      img.height = 900;
-      mediaWrap.append(img);
-    } else {
-      mediaWrap.append(createMediaFallback(job));
-    }
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${job.title} career role at ${job.company || 'JB TALENT HUB'}`;
+    img.width = 1200;
+    img.height = 900;
+    mediaWrap.append(img);
 
     const facts = element('div', 'job-detail-facts');
     if (job.company) facts.append(element('p', '', 'Employer: ' + job.company));

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0e2a63"/>
+      <stop offset="0.6" stop-color="#07193f"/>
+      <stop offset="1" stop-color="#030c22"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="360" y1="220" x2="840" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe084"/>
+      <stop offset="0.55" stop-color="#f5b82e"/>
+      <stop offset="1" stop-color="#c98515"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <path d="M0 740 C290 658 590 820 900 712 C1040 666 1135 676 1200 704 L1200 900 L0 900 Z" fill="#0d2658" opacity="0.65"/>
+  <path d="M0 785 C330 712 620 838 945 750 C1065 718 1140 726 1200 745" stroke="url(#gold)" stroke-width="4" stroke-opacity="0.55"/>
+  <rect x="440" y="340" width="320" height="214" rx="28" fill="#06173a" fill-opacity="0.9" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M540 340 L540 304 C540 288 552 276 568 276 L632 276 C648 276 660 288 660 304 L660 340" stroke="url(#gold)" stroke-width="4.5"/>
+  <path d="M440 432 Q600 486 760 432" stroke="#7dd3fc" stroke-width="4.5"/>
+  <circle cx="600" cy="456" r="10" fill="#ffe084"/>
+</svg>
